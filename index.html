@@ -754,6 +754,7 @@ window.addEventListener('error', function(e){
       <button class="nav-item active" data-view="dxf-scale"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 15l4-6 3 4 3-5 6 7"/></svg><span>Échelle &amp; Rotation</span><span class="tag">08</span></button>
       <button class="nav-item" data-view="bilan-puissance"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2v8h8"/><path d="M20.5 15A8.5 8.5 0 1 1 12 3.5"/></svg><span>Bilan de puissance</span><span class="tag">09</span></button>
       <button class="nav-item" data-view="meteo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.4-1.8A5 5 0 0 0 6.5 19h11z"/></svg><span>Météo</span><span class="tag">10</span></button>
+      <button class="nav-item" data-view="comp-sim"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="8" width="16" height="8" rx="1"/><path d="M2 12h2M20 12h2M9 12l2-2 2 4 2-2"/></svg><span>Composant simulable</span><span class="tag">11</span></button>
     </div>
   </div>
 
@@ -1083,6 +1084,133 @@ window.addEventListener('error', function(e){
 </div></div>
 
 <!-- VIEW: BILAN DE PUISSANCE -->
+<div class="view" id="view-comp-sim"><div class="wrap-wide">
+<div class="eyebrow">Schemaplic · composants</div>
+<h1>Composant <span>simulable</span></h1>
+<p class="lede">Crée ou corrige un symbole pour Schémaplic : dessin (état fixe, repos, état 1, état 2), bornes, règles de simulation, aperçu de la continuité par état, puis export en XML. Les règles viennent de l'analyse de la bibliothèque officielle (2&nbsp;272 symboles). Tu peux partir d'un modèle officiel ou ouvrir un symbole existant d'un <code>.sch</code> / d'un fichier de bibliothèque <code>.xml</code>.</p>
+
+<div class="panel cp">
+  <div class="ct"><span>1 · Point de départ</span></div>
+  <div class="cs-row">
+    <button class="btn btn-ghost btn-sm" id="csNew">Nouveau symbole vide</button>
+    <select id="csTpl"></select>
+    <button class="btn btn-ghost btn-sm" id="csTplGo">Partir de ce modèle</button>
+  </div>
+  <div class="cs-row" style="margin-top:10px">
+    <div class="dz" id="dzCs" style="flex:1;min-width:220px;padding:14px"><div class="dz-title">Ouvrir un .sch ou un .xml de bibliothèque</div><div class="dz-sub">pour modifier un symbole existant (ex. un composant « Personnalisé » non simulable)</div></div>
+    <input type="file" id="fiCs" accept=".sch,.xml" style="display:none">
+  </div>
+  <div class="cs-row" id="csPickRow" style="display:none;margin-top:10px">
+    <select id="csPick" style="max-width:100%"></select>
+    <button class="btn btn-ghost btn-sm" id="csPickGo">Éditer ce symbole</button>
+    <span id="csSrcInfo" class="cs-muted"></span>
+  </div>
+  <div class="status" id="stCs"></div>
+</div>
+
+<div class="panel cp">
+  <div class="ct"><span>2 · Dessin &amp; bornes</span>
+    <div class="cs-row">
+      <button class="btn btn-ghost btn-sm" id="csUndo">↶ Annuler</button>
+      <button class="btn btn-ghost btn-sm" id="csDel">Supprimer</button>
+      <button class="btn btn-ghost btn-sm" id="csZout">−</button>
+      <button class="btn btn-ghost btn-sm" id="csZin">+</button>
+      <button class="btn btn-ghost btn-sm" id="csZfit">Ajuster</button>
+    </div>
+  </div>
+  <div class="cs-row" id="csTools"></div>
+  <div class="cs-row" style="margin-top:8px">
+    <label class="cs-lab">Calque actif
+      <select id="csLayer">
+        <option value="fixe">Fixe (toujours visible)</option>
+        <option value="init">Repos (initial)</option>
+        <option value="f1">État 1 (final 1)</option>
+        <option value="f2">État 2 (final 2)</option>
+      </select></label>
+    <label class="cs-lab">Grille
+      <select id="csSnap"><option value="0.5">0,5</option><option value="1">1</option><option value="0.1">0,1</option><option value="0">libre</option></select></label>
+    <label class="cs-lab"><input type="checkbox" id="csShowAll"> montrer les autres calques</label>
+    <span class="cs-muted" id="csHint"></span>
+  </div>
+  <div class="cs-grid">
+    <div id="csHost" class="cs-host"></div>
+    <div class="cs-side">
+      <div class="cs-sh">Sélection</div>
+      <div id="csProps" class="cs-props"><span class="cs-muted">Rien de sélectionné.</span></div>
+      <div class="cs-sh" style="margin-top:12px">Zone du symbole</div>
+      <div class="cs-row">
+        <label class="cs-lab">Largeur <input type="number" id="csW" step="0.5" min="1"></label>
+        <label class="cs-lab">Hauteur <input type="number" id="csH" step="0.5" min="1"></label>
+        <button class="btn btn-ghost btn-xs" id="csFitZone">Ajuster au dessin</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel cp">
+  <div class="ct"><span>3 · Identité &amp; paramètres</span></div>
+  <div class="cs-form">
+    <label class="cs-lab">Nom du symbole<input type="text" id="csNom"></label>
+    <label class="cs-lab">Menu (catégorie)<input type="text" id="csMenu" list="csMenuList"><datalist id="csMenuList"></datalist></label>
+    <label class="cs-lab">Type d'élément (typ_ele)<select id="csTypEle"></select></label>
+    <label class="cs-lab">Comportement (type_simul)<select id="csTypeSim"></select></label>
+    <label class="cs-lab">Mode<select id="csDao"><option value="Simul">Simulable (Simul)</option><option value="DAO">Dessin seul (DAO)</option></select></label>
+    <label class="cs-lab">Tension fonctionnelle<select id="csTens"></select></label>
+    <label class="cs-lab">Repères autorisés (séparés par des virgules)<input type="text" id="csRep" placeholder="KA, KM, K"></label>
+    <label class="cs-lab">P (W)<input type="number" id="csP" step="any"></label>
+    <label class="cs-lab">cos φ<input type="number" id="csCos" step="any"></label>
+    <label class="cs-lab">U (V)<input type="number" id="csU" step="any"></label>
+    <label class="cs-lab">I calibre (A)<input type="number" id="csI" step="any"></label>
+    <label class="cs-lab">Magnétique<input type="number" id="csMag" step="any"></label>
+  </div>
+  <details style="margin-top:10px"><summary class="cs-muted" style="cursor:pointer">Position du repère (avancé)</summary>
+    <div class="cs-form" style="margin-top:8px">
+      <label class="cs-lab">xv<input type="number" id="csXv" step="0.5"></label>
+      <label class="cs-lab">yv<input type="number" id="csYv" step="0.5"></label>
+      <label class="cs-lab">justif. vertical<select id="csJv"><option>gauche</option><option>centre</option><option>droite</option></select></label>
+      <label class="cs-lab">xh<input type="number" id="csXh" step="0.5"></label>
+      <label class="cs-lab">yh<input type="number" id="csYh" step="0.5"></label>
+      <label class="cs-lab">justif. horizontal<select id="csJh"><option>gauche</option><option>centre</option><option>droite</option></select></label>
+    </div>
+  </details>
+</div>
+
+<div class="panel cp">
+  <div class="ct"><span>4 · Règles de simulation</span>
+    <div class="cs-row">
+      <button class="btn btn-ghost btn-xs" id="csPresetNO">Contact NO</button>
+      <button class="btn btn-ghost btn-xs" id="csPresetNF">Contact NF</button>
+      <button class="btn btn-ghost btn-xs" id="csPresetCoil">Bobine / récepteur</button>
+    </div>
+  </div>
+  <p class="cs-muted" style="margin:0 0 8px">Chaque ligne relie deux bornes (indice 0 = première borne posée). D'après les composants officiels : <b>Repos</b> = bornes reliées quand le composant n'est pas actionné ; <b>État 1</b> = reliées quand il est actionné (bobine alimentée, bouton enfoncé…) ; <b>État 2</b> = seconde position (inverseurs, 3 positions).</p>
+  <div class="cs-rules" id="csRules"></div>
+  <div class="ct" style="margin-top:14px"><span>Aperçu par état</span></div>
+  <div class="cs-prev" id="csPrev"></div>
+  <div class="cs-row" style="margin-top:8px">
+    <span class="cs-muted">Test de continuité :</span>
+    <select id="csTa"></select> <span class="cs-muted">↔</span> <select id="csTb"></select>
+    <span id="csTres" class="cs-muted"></span>
+  </div>
+  <div id="csWarn" class="cs-warn"></div>
+</div>
+
+<div class="panel cp">
+  <div class="ct"><span>5 · Export</span></div>
+  <div class="cs-row">
+    <button class="btn btn-primary" id="csDlXml">↓ Bibliothèque .xml</button>
+    <button class="btn btn-ghost" id="csCopy">Copier le XML du symbole</button>
+  </div>
+  <p class="cs-muted" style="margin:8px 0">Le fichier <code>.xml</code> se dépose dans un sous-dossier de <code>Schemaplic\biblis\Biblis\Electrique\</code> (ex. <i>Personnalisé</i>) : le symbole apparaît dans la palette de Schémaplic.</p>
+  <div class="cs-row">
+    <button class="btn btn-ghost" id="csApplyRep" disabled>↓ Remplacer le symbole dans le .sch ouvert</button>
+    <button class="btn btn-ghost" id="csApplyAdd" disabled>↓ Ajouter au .sch ouvert</button>
+  </div>
+  <p class="cs-muted" style="margin:8px 0 0">« Remplacer » réécrit le symbole d'origine dans la bibliothèque du <code>.sch</code> ouvert (les composants déjà placés l'utilisent alors avec les nouvelles règles).</p>
+  <div class="status" id="stCsX"></div>
+</div>
+</div></div>
+
 <div class="view" id="view-bilan-puissance"><div class="wrap-wide">
 <div class="eyebrow">Outil de dimensionnement</div>
 <h1>Bilan de <span>puissance</span></h1>
@@ -6322,6 +6450,503 @@ function schRenderSvg(m,fo,opts){
 })();
 </script>
 
+<style id="comp-sim-css">
+/* ===== Composant simulable (Schemaplic) ===== */
+#view-comp-sim .cs-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+#view-comp-sim .cs-muted{color:var(--muted);font-size:12px;}
+#view-comp-sim .cs-lab{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;letter-spacing:.03em;min-width:0;}
+#view-comp-sim .cs-lab input[type=checkbox]{align-self:flex-start;}
+#view-comp-sim .cs-lab input,#view-comp-sim .cs-lab select,#view-comp-sim select,#view-comp-sim .cs-props input,#view-comp-sim .cs-props select{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:6px 8px;border-radius:6px;font-size:13px;min-width:0;max-width:100%;}
+#view-comp-sim .cs-lab input[type=checkbox]{width:auto;padding:0;}
+#view-comp-sim .cs-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;}
+#view-comp-sim .cs-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;margin-top:10px;}
+#view-comp-sim .cs-host{height:58vh;min-height:340px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none;}
+#view-comp-sim .cs-side{min-width:0;}
+#view-comp-sim .cs-sh{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+#view-comp-sim .cs-props{display:flex;flex-direction:column;gap:6px;}
+#view-comp-sim .cs-props label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);}
+#view-comp-sim .cs-props input,#view-comp-sim .cs-props select{width:60%;}
+#view-comp-sim .cs-tool{padding:6px 11px;font-size:12px;border:1px solid var(--line);background:none;color:var(--muted);border-radius:6px;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;}
+#view-comp-sim .cs-tool.on{background:var(--ink);color:#0f1216;border-color:var(--ink);}
+#view-comp-sim .cs-rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;}
+#view-comp-sim .cs-rule{border:1px solid var(--line);border-radius:8px;padding:8px;}
+#view-comp-sim .cs-rule h4{margin:0 0 6px;font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+#view-comp-sim .cs-pair{display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap;}
+#view-comp-sim .cs-pair select{flex:1 1 70px;}
+#view-comp-sim .cs-prev{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;}
+#view-comp-sim .cs-pv{border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff;}
+#view-comp-sim .cs-pv .cap{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#444;margin-bottom:2px;}
+#view-comp-sim .cs-pv svg{width:100%;height:150px;display:block;}
+#view-comp-sim .cs-warn{margin-top:10px;font-size:12.5px;color:#c77d00;line-height:1.5;}
+#view-comp-sim .cs-warn .ok{color:var(--ok);}
+@media(max-width:780px){
+  #view-comp-sim .cs-grid{grid-template-columns:1fr;}
+  #view-comp-sim .cs-host{height:46vh;}
+  #view-comp-sim .cs-tool{min-height:44px;}
+  #view-comp-sim .cs-form{grid-template-columns:1fr;}
+}
+</style>
+<script id="comp-sim-js">
+(function(){
+'use strict';
+const TPL={"Contacteur tripolaire.": "<symbole><nom>Contacteur tripolaire.<\/nom><éléments_fixes><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>0<\/X><Y>8<\/Y><\/PointF><PointF><X>2.5<\/X><Y>8<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>0<\/X><Y>12<\/Y><\/PointF><PointF><X>2.5<\/X><Y>12<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>8<\/X><Y>4<\/Y><\/PointF><PointF><X>10<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>8<\/X><Y>8<\/Y><\/PointF><PointF><X>10<\/X><Y>8<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>8<\/X><Y>12<\/Y><\/PointF><PointF><X>10<\/X><Y>12<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>0<\/X><Y>4<\/Y><\/PointF><PointF><X>2.5<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><textes><texte><font_text>Arial; 1pt<\/font_text><couleur>0; 0; 0<\/couleur><tex>'t<\/tex><angle>0<\/angle><x>2.5<\/x><y>2<\/y><\/texte><\/textes><arcs><arc><couleur>0; 0; 0<\/couleur><alpha>0<\/alpha><x>1.4<\/x><y>3.4<\/y><largeur>1.2<\/largeur><hauteur>1.2<\/hauteur><angle_début>0<\/angle_début><secteur_angulaire>180<\/secteur_angulaire><épaisseur>0.1<\/épaisseur><style>Solid<\/style><plein>false<\/plein><\/arc><arc><couleur>0; 0; 0<\/couleur><alpha>0<\/alpha><x>1.4<\/x><y>7.4<\/y><largeur>1.2<\/largeur><hauteur>1.2<\/hauteur><angle_début>0<\/angle_début><secteur_angulaire>180<\/secteur_angulaire><épaisseur>0.1<\/épaisseur><style>Solid<\/style><plein>false<\/plein><\/arc><arc><couleur>0; 0; 0<\/couleur><alpha>0<\/alpha><x>1.4<\/x><y>11.4<\/y><largeur>1.2<\/largeur><hauteur>1.2<\/hauteur><angle_début>0<\/angle_début><secteur_angulaire>180<\/secteur_angulaire><épaisseur>0.1<\/épaisseur><style>Solid<\/style><plein>false<\/plein><\/arc><\/arcs><\/éléments_fixes><éléments_mobiles_initiaux><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>14<\/Y><\/PointF><PointF><X>8<\/X><Y>12<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>10<\/Y><\/PointF><PointF><X>8<\/X><Y>8<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>6<\/Y><\/PointF><PointF><X>8<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><\/éléments_mobiles_initiaux><éléments_mobiles_final1><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>4.6<\/Y><\/PointF><PointF><X>8<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>8.6<\/Y><\/PointF><PointF><X>8<\/X><Y>8<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>12.6<\/Y><\/PointF><PointF><X>8<\/X><Y>12<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><\/éléments_mobiles_final1><éléments_mobiles_final2 /><nom_fonctionnels><nomf><string>KM<\/string><\/nomf><xv>1<\/xv><yv>5<\/yv><justifv>gauche<\/justifv><xh>5<\/xh><yh>1<\/yh><justifh>centre<\/justifh><font_text>Arial;1,5pt<\/font_text><\/nom_fonctionnels><bornes><borne><x>0<\/x><y>12<\/y><nomborne>1<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>0<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><borne><x>0<\/x><y>8<\/y><nomborne>3<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>0<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><borne><x>0<\/x><y>4<\/y><nomborne>5<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>0<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><borne><x>10<\/x><y>12<\/y><nomborne>2<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>1<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><borne><x>10<\/x><y>4<\/y><nomborne>6<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>1<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><borne><x>10<\/x><y>8<\/y><nomborne>4<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>1<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><\/bornes><zone><largeur>10<\/largeur><hauteur>16<\/hauteur><\/zone><typ_ele>contact_esclave<\/typ_ele><simul_1><simul><borne1>1<\/borne1><borne2>5<\/borne2><sous_élément>false<\/sous_élément><\/simul><simul><borne1>2<\/borne1><borne2>4<\/borne2><sous_élément>false<\/sous_élément><\/simul><simul><borne1>0<\/borne1><borne2>3<\/borne2><sous_élément>false<\/sous_élément><\/simul><\/simul_1><type_simul>rien<\/type_simul><type_energie>electrique<\/type_energie><simul_tension_fonctionnelle>rien<\/simul_tension_fonctionnelle><simul_type_contact>rien<\/simul_type_contact><Menu>Contacteurs<\/Menu><P>0<\/P><cos>0<\/cos><U>0<\/U><I_calibre>0<\/I_calibre><Magnétique>0<\/Magnétique><liste_3D /><DAO_Simul>Simul<\/DAO_Simul><ancien_numéro_bibli_simulation>127<\/ancien_numéro_bibli_simulation><Rotation>false<\/Rotation><Miroir>false<\/Miroir><NomFichier>Contacteur tripolaire<\/NomFichier><svg_fixe_x>0<\/svg_fixe_x><svg_fixe_y>0<\/svg_fixe_y><svg_initial_x>0<\/svg_initial_x><svg_initial_y>0<\/svg_initial_y><svg_final1_x>0<\/svg_final1_x><svg_final1_y>0<\/svg_final1_y><svg_final2_x>0<\/svg_final2_x><svg_final2_y>0<\/svg_final2_y><Tableau>false<\/Tableau><TypeTableau>false<\/TypeTableau><TypeTableauTriphase>false<\/TypeTableauTriphase><couvercle>false<\/couvercle><fond>false<\/fond><modulaire>false<\/modulaire><rail>false<\/rail><\/symbole>", "Bobine KM 24V.": "<symbole><nom>Bobine KM 24V.<\/nom><éléments_fixes><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>0<\/X><Y>8<\/Y><\/PointF><PointF><X>3<\/X><Y>8<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>10<\/X><Y>8<\/Y><\/PointF><PointF><X>7<\/X><Y>8<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>3<\/X><Y>4<\/Y><\/PointF><PointF><X>7<\/X><Y>4<\/Y><\/PointF><PointF><X>7<\/X><Y>12<\/Y><\/PointF><PointF><X>3<\/X><Y>12<\/Y><\/PointF><PointF><X>3<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><textes><texte><font_text>Arial; 1pt<\/font_text><couleur>0; 0; 0<\/couleur><tex>24V<\/tex><angle>0<\/angle><x>3.5<\/x><y>12.6<\/y><\/texte><\/textes><\/éléments_fixes><éléments_mobiles_initiaux /><éléments_mobiles_final1><polygones><polygone><couleur>255; 255; 0<\/couleur><alpha>0<\/alpha><cordox><PointF><X>3<\/X><Y>4<\/Y><\/PointF><PointF><X>3<\/X><Y>12<\/Y><\/PointF><PointF><X>7<\/X><Y>12<\/Y><\/PointF><PointF><X>7<\/X><Y>4<\/Y><\/PointF><PointF><X>8<\/X><Y>4<\/Y><\/PointF><\/cordox><\/polygone><\/polygones><\/éléments_mobiles_final1><éléments_mobiles_final2 /><nom_fonctionnels><nomf><string>KM<\/string><\/nomf><xv>14<\/xv><yv>10<\/yv><justifv>centre<\/justifv><xh>5<\/xh><yh>2<\/yh><justifh>centre<\/justifh><font_text>Arial;1,5pt<\/font_text><\/nom_fonctionnels><bornes><borne><x>0<\/x><y>8<\/y><nomborne>A1<\/nomborne><fonction_borne>elec_recep<\/fonction_borne><orientation_borne_H>0<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><borne><x>10<\/x><y>8<\/y><nomborne>A2<\/nomborne><fonction_borne>elec_recep<\/fonction_borne><orientation_borne_H>1<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><\/bornes><zone><largeur>10<\/largeur><hauteur>15<\/hauteur><\/zone><typ_ele>recepteur<\/typ_ele><simul_init><simul><borne1>0<\/borne1><borne2>1<\/borne2><sous_élément>false<\/sous_élément><\/simul><\/simul_init><simul_1><simul><borne1>0<\/borne1><borne2>1<\/borne2><sous_élément>false<\/sous_élément><\/simul><\/simul_1><simul_2><simul><borne1>0<\/borne1><borne2>1<\/borne2><sous_élément>false<\/sous_élément><\/simul><\/simul_2><type_simul>bobine<\/type_simul><type_energie>electrique<\/type_energie><simul_tension_fonctionnelle>Ac<\/simul_tension_fonctionnelle><simul_type_contact>rien<\/simul_type_contact><Menu>Contacteurs<\/Menu><P>10<\/P><cos>0.5<\/cos><U>24<\/U><I_calibre>0<\/I_calibre><Magnétique>0<\/Magnétique><liste_3D /><DAO_Simul>Simul<\/DAO_Simul><ancien_numéro_bibli_simulation>124<\/ancien_numéro_bibli_simulation><Rotation>false<\/Rotation><Miroir>false<\/Miroir><NomFichier>Bobine KM 24V<\/NomFichier><svg_fixe_x>0<\/svg_fixe_x><svg_fixe_y>0<\/svg_fixe_y><svg_initial_x>0<\/svg_initial_x><svg_initial_y>0<\/svg_initial_y><svg_final1_x>0<\/svg_final1_x><svg_final1_y>0<\/svg_final1_y><svg_final2_x>0<\/svg_final2_x><svg_final2_y>0<\/svg_final2_y><Tableau>false<\/Tableau><TypeTableau>false<\/TypeTableau><TypeTableauTriphase>false<\/TypeTableauTriphase><couvercle>false<\/couvercle><fond>false<\/fond><modulaire>false<\/modulaire><rail>false<\/rail><\/symbole>", "Résistor  230V.": "<symbole><nom>Résistor  230V.<\/nom><éléments_fixes><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>0<\/X><Y>4<\/Y><\/PointF><PointF><X>3<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>13<\/X><Y>4<\/Y><\/PointF><PointF><X>10<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>3<\/X><Y>3<\/Y><\/PointF><PointF><X>10<\/X><Y>3<\/Y><\/PointF><PointF><X>10<\/X><Y>5<\/Y><\/PointF><PointF><X>3<\/X><Y>5<\/Y><\/PointF><PointF><X>3<\/X><Y>3<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><\/éléments_fixes><éléments_mobiles_initiaux /><éléments_mobiles_final1><textes><texte><font_text>Arial; 1pt<\/font_text><couleur>0; 0; 0<\/couleur><tex>'nW<\/tex><angle>0<\/angle><x>0<\/x><y>5.5<\/y><\/texte><\/textes><polygones><polygone><couleur>150; 255; 255; 0<\/couleur><alpha>0<\/alpha><cordox><PointF><X>3<\/X><Y>3<\/Y><\/PointF><PointF><X>3<\/X><Y>5<\/Y><\/PointF><PointF><X>10<\/X><Y>5<\/Y><\/PointF><PointF><X>10<\/X><Y>3<\/Y><\/PointF><\/cordox><\/polygone><\/polygones><\/éléments_mobiles_final1><éléments_mobiles_final2 /><nom_fonctionnels><nomf><string>R<\/string><\/nomf><xv>3<\/xv><yv>7<\/yv><justifv>gauche<\/justifv><xh>6.5<\/xh><yh>1.5<\/yh><justifh>centre<\/justifh><font_text>Arial;1,5pt<\/font_text><\/nom_fonctionnels><bornes><borne><x>0<\/x><y>4<\/y><nomborne>1<\/nomborne><fonction_borne>elec_recep<\/fonction_borne><orientation_borne_H>0<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><borne><x>13<\/x><y>4<\/y><nomborne>2<\/nomborne><fonction_borne>elec_recep<\/fonction_borne><orientation_borne_H>1<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><\/bornes><zone><largeur>13<\/largeur><hauteur>8<\/hauteur><\/zone><typ_ele>recepteur<\/typ_ele><simul_init><simul><borne1>0<\/borne1><borne2>1<\/borne2><sous_élément>false<\/sous_élément><\/simul><\/simul_init><simul_1><simul><borne1>0<\/borne1><borne2>1<\/borne2><sous_élément>false<\/sous_élément><\/simul><\/simul_1><type_simul>lampe_230V<\/type_simul><type_energie>electrique<\/type_energie><simul_tension_fonctionnelle>rien<\/simul_tension_fonctionnelle><simul_type_contact>rien<\/simul_type_contact><Menu>Résistors_Condensate<\/Menu><P>1000<\/P><cos>1<\/cos><U>230<\/U><I_calibre>0<\/I_calibre><Magnétique>0<\/Magnétique><liste_3D /><DAO_Simul>Simul<\/DAO_Simul><ancien_numéro_bibli_simulation>142<\/ancien_numéro_bibli_simulation><Rotation>false<\/Rotation><Miroir>false<\/Miroir><NomFichier>Résistor  230V<\/NomFichier><svg_fixe_x>0<\/svg_fixe_x><svg_fixe_y>0<\/svg_fixe_y><svg_initial_x>0<\/svg_initial_x><svg_initial_y>0<\/svg_initial_y><svg_final1_x>0<\/svg_final1_x><svg_final1_y>0<\/svg_final1_y><svg_final2_x>0<\/svg_final2_x><svg_final2_y>0<\/svg_final2_y><Tableau>false<\/Tableau><TypeTableau>false<\/TypeTableau><TypeTableauTriphase>false<\/TypeTableauTriphase><couvercle>false<\/couvercle><fond>false<\/fond><modulaire>false<\/modulaire><rail>false<\/rail><\/symbole>", "Contact NO Temporisé.": "<symbole><nom>Contact NO Temporisé.<\/nom><éléments_fixes><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>0<\/X><Y>5<\/Y><\/PointF><PointF><X>2<\/X><Y>5<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>10<\/X><Y>5<\/Y><\/PointF><PointF><X>8<\/X><Y>5<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><textes><texte><font_text>Arial; 1pt<\/font_text><couleur>0; 0; 0<\/couleur><tex>'t<\/tex><angle>0<\/angle><x>2.5<\/x><y>2<\/y><\/texte><\/textes><\/éléments_fixes><éléments_mobiles_initiaux><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>7<\/Y><\/PointF><PointF><X>8<\/X><Y>5<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Dash<\/style><cordox><PointF><X>5<\/X><Y>6<\/Y><\/PointF><PointF><X>5<\/X><Y>4.5<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><arcs><arc><couleur>0; 0; 0<\/couleur><alpha>0<\/alpha><x>4.2<\/x><y>3.7<\/y><largeur>1.6<\/largeur><hauteur>1.6<\/hauteur><angle_début>180<\/angle_début><secteur_angulaire>180<\/secteur_angulaire><épaisseur>0.1<\/épaisseur><style>Solid<\/style><plein>false<\/plein><\/arc><\/arcs><\/éléments_mobiles_initiaux><éléments_mobiles_final1><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>5.2<\/Y><\/PointF><PointF><X>8<\/X><Y>5<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Dash<\/style><cordox><PointF><X>5<\/X><Y>5.1<\/Y><\/PointF><PointF><X>5<\/X><Y>3.5<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><arcs><arc><couleur>0; 0; 0<\/couleur><alpha>0<\/alpha><x>4.2<\/x><y>2.7<\/y><largeur>1.6<\/largeur><hauteur>1.6<\/hauteur><angle_début>180<\/angle_début><secteur_angulaire>180<\/secteur_angulaire><épaisseur>0.1<\/épaisseur><style>Solid<\/style><plein>false<\/plein><\/arc><\/arcs><\/éléments_mobiles_final1><éléments_mobiles_final2 /><nom_fonctionnels><nomf><string>TP<\/string><string>KA<\/string><string>KM<\/string><\/nomf><xv>2<\/xv><yv>5<\/yv><justifv>gauche<\/justifv><xh>5<\/xh><yh>1<\/yh><justifh>centre<\/justifh><font_text>Arial;1,5pt<\/font_text><\/nom_fonctionnels><bornes><borne><x>0<\/x><y>5<\/y><nomborne>57<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>0<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><borne><x>10<\/x><y>5<\/y><nomborne>58<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>1<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><\/bornes><zone><largeur>10<\/largeur><hauteur>10<\/hauteur><\/zone><typ_ele>contact_esclave<\/typ_ele><simul_1><simul><borne1>0<\/borne1><borne2>1<\/borne2><sous_élément>false<\/sous_élément><\/simul><\/simul_1><type_simul>temporisation_arret<\/type_simul><type_energie>electrique<\/type_energie><simul_tension_fonctionnelle>rien<\/simul_tension_fonctionnelle><simul_type_contact>rien<\/simul_type_contact><Menu>Minuteries<\/Menu><P>0<\/P><cos>0<\/cos><U>0<\/U><I_calibre>0<\/I_calibre><Magnétique>0<\/Magnétique><liste_3D /><DAO_Simul>Simul<\/DAO_Simul><ancien_numéro_bibli_simulation>312<\/ancien_numéro_bibli_simulation><Rotation>false<\/Rotation><Miroir>false<\/Miroir><NomFichier>Contact NO Temporisé<\/NomFichier><svg_fixe_x>0<\/svg_fixe_x><svg_fixe_y>0<\/svg_fixe_y><svg_initial_x>0<\/svg_initial_x><svg_initial_y>0<\/svg_initial_y><svg_final1_x>0<\/svg_final1_x><svg_final1_y>0<\/svg_final1_y><svg_final2_x>0<\/svg_final2_x><svg_final2_y>0<\/svg_final2_y><Tableau>false<\/Tableau><TypeTableau>false<\/TypeTableau><TypeTableauTriphase>false<\/TypeTableauTriphase><couvercle>false<\/couvercle><fond>false<\/fond><modulaire>false<\/modulaire><rail>false<\/rail><\/symbole>", "Contact NF.": "<symbole><nom>Contact NF.<\/nom><éléments_fixes><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>0<\/X><Y>4<\/Y><\/PointF><PointF><X>2<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>10<\/X><Y>4<\/Y><\/PointF><PointF><X>8<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>4<\/Y><\/PointF><PointF><X>2<\/X><Y>2.8<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><textes><texte><font_text>Arial; 1pt<\/font_text><couleur>0; 0; 0<\/couleur><tex>'t<\/tex><angle>0<\/angle><x>2.5<\/x><y>1.75<\/y><\/texte><\/textes><\/éléments_fixes><éléments_mobiles_initiaux><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>3<\/Y><\/PointF><PointF><X>8<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><\/éléments_mobiles_initiaux><éléments_mobiles_final1><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>2<\/Y><\/PointF><PointF><X>8<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><\/éléments_mobiles_final1><éléments_mobiles_final2 /><nom_fonctionnels><nomf><string>S<\/string><string>KA<\/string><string>KM<\/string><string>Q<\/string><string>P<\/string><string>B<\/string><string>H<\/string><string>K<\/string><string>KR<\/string><\/nomf><xv>3<\/xv><yv>5<\/yv><justifv>gauche<\/justifv><xh>5<\/xh><yh>0.5<\/yh><justifh>centre<\/justifh><font_text>Arial;1,5pt<\/font_text><\/nom_fonctionnels><bornes><borne><x>0<\/x><y>4<\/y><nomborne>X1<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>0<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><borne><x>10<\/x><y>4<\/y><nomborne>X2<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>1<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><\/bornes><zone><largeur>10<\/largeur><hauteur>7<\/hauteur><\/zone><typ_ele>contact_esclave<\/typ_ele><simul_init><simul><borne1>0<\/borne1><borne2>1<\/borne2><sous_élément>false<\/sous_élément><\/simul><\/simul_init><type_simul>rien<\/type_simul><type_energie>electrique<\/type_energie><simul_tension_fonctionnelle>rien<\/simul_tension_fonctionnelle><simul_type_contact>rien<\/simul_type_contact><Menu>Contacts<\/Menu><P>0<\/P><cos>0<\/cos><U>0<\/U><I_calibre>0<\/I_calibre><Magnétique>0<\/Magnétique><liste_3D /><DAO_Simul>Simul<\/DAO_Simul><ancien_numéro_bibli_simulation>129<\/ancien_numéro_bibli_simulation><Rotation>false<\/Rotation><Miroir>false<\/Miroir><NomFichier>Contact NF<\/NomFichier><svg_fixe_x>0<\/svg_fixe_x><svg_fixe_y>0<\/svg_fixe_y><svg_initial_x>0<\/svg_initial_x><svg_initial_y>0<\/svg_initial_y><svg_final1_x>0<\/svg_final1_x><svg_final1_y>0<\/svg_final1_y><svg_final2_x>0<\/svg_final2_x><svg_final2_y>0<\/svg_final2_y><Tableau>false<\/Tableau><TypeTableau>false<\/TypeTableau><TypeTableauTriphase>false<\/TypeTableauTriphase><couvercle>false<\/couvercle><fond>false<\/fond><modulaire>false<\/modulaire><rail>false<\/rail><\/symbole>", "Interrupteur.": "<symbole><nom>Interrupteur.<\/nom><éléments_fixes><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>0<\/X><Y>4<\/Y><\/PointF><PointF><X>1.6<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>10<\/X><Y>4<\/Y><\/PointF><PointF><X>8<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><arcs><arc><couleur>0; 0; 0<\/couleur><alpha>0<\/alpha><x>1.6<\/x><y>3.6<\/y><largeur>0.8<\/largeur><hauteur>0.8<\/hauteur><angle_début>0<\/angle_début><secteur_angulaire>360<\/secteur_angulaire><épaisseur>0.1<\/épaisseur><style>Solid<\/style><plein>false<\/plein><\/arc><\/arcs><\/éléments_fixes><éléments_mobiles_initiaux><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>6<\/Y><\/PointF><PointF><X>8<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><\/éléments_mobiles_initiaux><éléments_mobiles_final1><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>4.4<\/Y><\/PointF><PointF><X>8<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><\/éléments_mobiles_final1><éléments_mobiles_final2 /><nom_fonctionnels><nomf><string>S<\/string><\/nomf><xv>2.5<\/xv><yv>5<\/yv><justifv>gauche<\/justifv><xh>5<\/xh><yh>2<\/yh><justifh>centre<\/justifh><font_text>Arial;1,5pt<\/font_text><\/nom_fonctionnels><bornes><borne><x>0<\/x><y>4<\/y><nomborne>3<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>0<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><borne><x>10<\/x><y>4<\/y><nomborne>4<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>1<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><\/bornes><zone><largeur>10<\/largeur><hauteur>8<\/hauteur><\/zone><typ_ele>contact_maitre<\/typ_ele><simul_1><simul><borne1>0<\/borne1><borne2>1<\/borne2><sous_élément>false<\/sous_élément><\/simul><\/simul_1><type_simul>Inter_elec<\/type_simul><type_energie>electrique<\/type_energie><simul_tension_fonctionnelle>rien<\/simul_tension_fonctionnelle><simul_type_contact>rien<\/simul_type_contact><Menu>Interrupteurs_Commut<\/Menu><P>0<\/P><cos>0<\/cos><U>0<\/U><I_calibre>0<\/I_calibre><Magnétique>0<\/Magnétique><liste_3D /><DAO_Simul>Simul<\/DAO_Simul><ancien_numéro_bibli_simulation>115<\/ancien_numéro_bibli_simulation><Rotation>false<\/Rotation><Miroir>false<\/Miroir><NomFichier>Interrupteur<\/NomFichier><svg_fixe_x>0<\/svg_fixe_x><svg_fixe_y>0<\/svg_fixe_y><svg_initial_x>0<\/svg_initial_x><svg_initial_y>0<\/svg_initial_y><svg_final1_x>0<\/svg_final1_x><svg_final1_y>0<\/svg_final1_y><svg_final2_x>0<\/svg_final2_x><svg_final2_y>0<\/svg_final2_y><Tableau>false<\/Tableau><TypeTableau>false<\/TypeTableau><TypeTableauTriphase>false<\/TypeTableauTriphase><couvercle>false<\/couvercle><fond>false<\/fond><modulaire>false<\/modulaire><rail>false<\/rail><\/symbole>", "Bouton poussoir NF.": "<symbole><nom>Bouton poussoir NF.<\/nom><éléments_fixes><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>0<\/X><Y>5<\/Y><\/PointF><PointF><X>2<\/X><Y>5<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>10<\/X><Y>5<\/Y><\/PointF><PointF><X>8<\/X><Y>5<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>5<\/Y><\/PointF><PointF><X>2<\/X><Y>2.8<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><\/éléments_fixes><éléments_mobiles_initiaux><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>4<\/X><Y>6<\/Y><\/PointF><PointF><X>4<\/X><Y>7<\/Y><\/PointF><PointF><X>6<\/X><Y>7<\/Y><\/PointF><PointF><X>6<\/X><Y>6<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>3<\/Y><\/PointF><PointF><X>8<\/X><Y>5<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>5<\/X><Y>4.8<\/Y><\/PointF><PointF><X>5<\/X><Y>6.4<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><\/éléments_mobiles_initiaux><éléments_mobiles_final1><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>2<\/Y><\/PointF><PointF><X>8<\/X><Y>5<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>5<\/X><Y>3.8<\/Y><\/PointF><PointF><X>5<\/X><Y>5.2<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>4<\/X><Y>5<\/Y><\/PointF><PointF><X>4<\/X><Y>6<\/Y><\/PointF><PointF><X>4<\/X><Y>6<\/Y><\/PointF><PointF><X>6<\/X><Y>6<\/Y><\/PointF><PointF><X>6<\/X><Y>5<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><\/éléments_mobiles_final1><éléments_mobiles_final2 /><nom_fonctionnels><nomf><string>S<\/string><\/nomf><xv>1<\/xv><yv>5<\/yv><justifv>gauche<\/justifv><xh>5<\/xh><yh>1.5<\/yh><justifh>centre<\/justifh><font_text>Arial;1,5pt<\/font_text><\/nom_fonctionnels><bornes><borne><x>0<\/x><y>5<\/y><nomborne>1<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>0<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><borne><x>10<\/x><y>5<\/y><nomborne>2<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>1<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><\/bornes><zone><largeur>10<\/largeur><hauteur>8<\/hauteur><\/zone><typ_ele>contact_maitre<\/typ_ele><simul_init><simul><borne1>0<\/borne1><borne2>1<\/borne2><sous_élément>false<\/sous_élément><\/simul><\/simul_init><type_simul>BP_elec<\/type_simul><type_energie>electrique<\/type_energie><simul_tension_fonctionnelle>rien<\/simul_tension_fonctionnelle><simul_type_contact>rien<\/simul_type_contact><Menu>Poussoirs<\/Menu><P>0<\/P><cos>0<\/cos><U>0<\/U><I_calibre>0<\/I_calibre><Magnétique>0<\/Magnétique><liste_3D /><DAO_Simul>Simul<\/DAO_Simul><ancien_numéro_bibli_simulation>118<\/ancien_numéro_bibli_simulation><Rotation>false<\/Rotation><Miroir>false<\/Miroir><NomFichier>Bouton poussoir NF<\/NomFichier><svg_fixe_x>0<\/svg_fixe_x><svg_fixe_y>0<\/svg_fixe_y><svg_initial_x>0<\/svg_initial_x><svg_initial_y>0<\/svg_initial_y><svg_final1_x>0<\/svg_final1_x><svg_final1_y>0<\/svg_final1_y><svg_final2_x>0<\/svg_final2_x><svg_final2_y>0<\/svg_final2_y><Tableau>false<\/Tableau><TypeTableau>false<\/TypeTableau><TypeTableauTriphase>false<\/TypeTableauTriphase><couvercle>false<\/couvercle><fond>false<\/fond><modulaire>false<\/modulaire><rail>false<\/rail><\/symbole>", "Bouton poussoir NO.": "<symbole><nom>Bouton poussoir NO.<\/nom><éléments_fixes><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>0<\/X><Y>4<\/Y><\/PointF><PointF><X>2<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>8<\/X><Y>4<\/Y><\/PointF><PointF><X>10<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><\/éléments_fixes><éléments_mobiles_initiaux><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>6<\/Y><\/PointF><PointF><X>8<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Dot<\/style><cordox><PointF><X>5<\/X><Y>5<\/Y><\/PointF><PointF><X>5<\/X><Y>7<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>4<\/X><Y>6<\/Y><\/PointF><PointF><X>4<\/X><Y>7<\/Y><\/PointF><PointF><X>6<\/X><Y>7<\/Y><\/PointF><PointF><X>6<\/X><Y>6<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><\/éléments_mobiles_initiaux><éléments_mobiles_final1><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>8<\/X><Y>4<\/Y><\/PointF><PointF><X>2<\/X><Y>4.2<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Dot<\/style><cordox><PointF><X>5<\/X><Y>4<\/Y><\/PointF><PointF><X>5<\/X><Y>6<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>4<\/X><Y>5<\/Y><\/PointF><PointF><X>4<\/X><Y>6<\/Y><\/PointF><PointF><X>6<\/X><Y>6<\/Y><\/PointF><PointF><X>6<\/X><Y>5<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><\/éléments_mobiles_final1><éléments_mobiles_final2 /><nom_fonctionnels><nomf><string>S<\/string><\/nomf><xv>1<\/xv><yv>5<\/yv><justifv>gauche<\/justifv><xh>5<\/xh><yh>2<\/yh><justifh>centre<\/justifh><font_text>Arial;1,5pt<\/font_text><\/nom_fonctionnels><bornes><borne><x>0<\/x><y>4<\/y><nomborne>3<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>0<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><borne><x>10<\/x><y>4<\/y><nomborne>4<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>1<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><\/bornes><zone><largeur>10<\/largeur><hauteur>8<\/hauteur><\/zone><typ_ele>contact_maitre<\/typ_ele><simul_1><simul><borne1>0<\/borne1><borne2>1<\/borne2><sous_élément>false<\/sous_élément><\/simul><\/simul_1><type_simul>BP_elec<\/type_simul><type_energie>electrique<\/type_energie><simul_tension_fonctionnelle>rien<\/simul_tension_fonctionnelle><simul_type_contact>rien<\/simul_type_contact><Menu>Poussoirs<\/Menu><P>0<\/P><cos>0<\/cos><U>0<\/U><I_calibre>0<\/I_calibre><Magnétique>0<\/Magnétique><liste_3D /><DAO_Simul>Simul<\/DAO_Simul><ancien_numéro_bibli_simulation>114<\/ancien_numéro_bibli_simulation><Rotation>false<\/Rotation><Miroir>false<\/Miroir><NomFichier>Bouton poussoir NO<\/NomFichier><svg_fixe_x>0<\/svg_fixe_x><svg_fixe_y>0<\/svg_fixe_y><svg_initial_x>0<\/svg_initial_x><svg_initial_y>0<\/svg_initial_y><svg_final1_x>0<\/svg_final1_x><svg_final1_y>0<\/svg_final1_y><svg_final2_x>0<\/svg_final2_x><svg_final2_y>0<\/svg_final2_y><Tableau>false<\/Tableau><TypeTableau>false<\/TypeTableau><TypeTableauTriphase>false<\/TypeTableauTriphase><couvercle>false<\/couvercle><fond>false<\/fond><modulaire>false<\/modulaire><rail>false<\/rail><\/symbole>", "Contact NO.": "<symbole><nom>Contact NO.<\/nom><éléments_fixes><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>0<\/X><Y>4<\/Y><\/PointF><PointF><X>2<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>10<\/X><Y>4<\/Y><\/PointF><PointF><X>8<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><textes><texte><font_text>Arial; 1pt<\/font_text><couleur>0; 0; 0<\/couleur><tex>'t<\/tex><angle>0<\/angle><x>2.5<\/x><y>2<\/y><\/texte><\/textes><\/éléments_fixes><éléments_mobiles_initiaux><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>6<\/Y><\/PointF><PointF><X>8<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><\/éléments_mobiles_initiaux><éléments_mobiles_final1><lignes><ligne><couleur>0; 0; 0<\/couleur><épaisseur>0.1<\/épaisseur><style>Solid<\/style><cordox><PointF><X>2<\/X><Y>4.2<\/Y><\/PointF><PointF><X>8<\/X><Y>4<\/Y><\/PointF><\/cordox><\/ligne><\/lignes><\/éléments_mobiles_final1><éléments_mobiles_final2 /><nom_fonctionnels><nomf><string>S<\/string><string>KA<\/string><string>KM<\/string><string>Q<\/string><string>P<\/string><string>B<\/string><string>H<\/string><string>K<\/string><string>KR<\/string><\/nomf><xv>2<\/xv><yv>5<\/yv><justifv>gauche<\/justifv><xh>5<\/xh><yh>1<\/yh><justifh>centre<\/justifh><font_text>Arial;1,5pt<\/font_text><\/nom_fonctionnels><bornes><borne><x>0<\/x><y>4<\/y><nomborne>X3<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>0<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><borne><x>10<\/x><y>4<\/y><nomborne>X4<\/nomborne><fonction_borne>elec_contact<\/fonction_borne><orientation_borne_H>1<\/orientation_borne_H><anglet>horizontal<\/anglet><energie>rien<\/energie><repartiteur>0<\/repartiteur><index_borne>0<\/index_borne><\/borne><\/bornes><zone><largeur>10<\/largeur><hauteur>8<\/hauteur><\/zone><typ_ele>contact_esclave<\/typ_ele><simul_1><simul><borne1>0<\/borne1><borne2>1<\/borne2><sous_élément>false<\/sous_élément><\/simul><\/simul_1><type_simul>rien<\/type_simul><type_energie>electrique<\/type_energie><simul_tension_fonctionnelle>rien<\/simul_tension_fonctionnelle><simul_type_contact>rien<\/simul_type_contact><Menu>Contacts<\/Menu><P>0<\/P><cos>0<\/cos><U>0<\/U><I_calibre>0<\/I_calibre><Magnétique>0<\/Magnétique><liste_3D /><DAO_Simul>Simul<\/DAO_Simul><ancien_numéro_bibli_simulation>113<\/ancien_numéro_bibli_simulation><Rotation>false<\/Rotation><Miroir>false<\/Miroir><NomFichier>Contact NO<\/NomFichier><svg_fixe_x>0<\/svg_fixe_x><svg_fixe_y>0<\/svg_fixe_y><svg_initial_x>0<\/svg_initial_x><svg_initial_y>0<\/svg_initial_y><svg_final1_x>0<\/svg_final1_x><svg_final1_y>0<\/svg_final1_y><svg_final2_x>0<\/svg_final2_x><svg_final2_y>0<\/svg_final2_y><Tableau>false<\/Tableau><TypeTableau>false<\/TypeTableau><TypeTableauTriphase>false<\/TypeTableauTriphase><couvercle>false<\/couvercle><fond>false<\/fond><modulaire>false<\/modulaire><rail>false<\/rail><\/symbole>"}, ENUM={"Menu": ["Accessoires", "rien", "Minuteries", "Résistors_Condensate", "Mesure_therm", "Protections", "Contacts", "Bornes", "Poussoirs", "Contacteurs", "Accessoires_therm", "Capteurs_elec", "Interrupteurs_Commut", "Sources", "Robinets_therm", "Robinet", "Télérupteurs", "Tuyau_therm", "Echange_thermique_therm", "Accessoires_frigo", "Pompes_therm", "Actionneurs", "Echange_thermique", "Mesure", "Generateurs_therm", "Logiques", "Capteurs", "ventil_clim", "Distributeurs", "Sources_e", "Prises_elec", "Compresseurs_therm", "Moteurs_frigo", "Autres0", "Moteurs_frigo_therm", "Compresseurs", "Sources_elec", "Sonneries", "Résistors_Condensate_elec", "Diodes_Redresseurs", "Filtres", "Pompes", "Install_chaud_froid", "Moteurs_Horloges", "Personalise", "Emission", "Clapets_therm", "Debit", "Transformateurs", "Robinetterie", "Lampes_Voyants", "Moteurs_elec", "Ventilateurs_therm", "Recipients", "Clapets", "Boites_noires", "Modules_logiques", "Relais_therm_Magnét", "Pression", "Vide", "Ventilateurs", "Separateurs", "Energie", "Agitateurs", "Relais_therm_Magnét_elec", "Contacts_elec", "Protections_elec", "Prises", "Lampes_Voyants_elec", "Transformateurs_elec"]};
+const $=id=>document.getElementById(id);
+const E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const N=v=>String(Math.round(+v*1000)/1000);
+const TS=2.0; // 1 pt = 2 u. (calibré sur le visualiseur .sch)
+const TYP_ELE=['contact_esclave','contact_maitre','recepteur','contact','source','transfo_mono','moteur_tri_3_bornes','résistor_3x230','vue_intermédiaire','texte','cadre','rien'];
+const TYPE_SIM=[['rien','rien (aucun comportement)'],['bobine','bobine (relais / contacteur)'],['BP_elec','bouton poussoir'],['Inter_elec','interrupteur'],['inter_2_position','inverseur 2 positions'],['lampe_230V','lampe / récepteur 230 V'],['lampe_24V','lampe / récepteur 24 V'],['disjoncteur','disjoncteur'],['fusible','fusible'],['diff','différentiel'],['thermique','relais thermique'],['temporisation','temporisation au travail'],['temporisation_arret','temporisation au repos'],['renvoi_elec','renvoi'],['alim_elec','source d\'alimentation'],['transfo_230_24V','transformateur 230/24 V'],['transfo_tri','transformateur triphasé'],['prise_de_terre','prise de terre'],['ampèremètre','ampèremètre'],['voltmètre','voltmètre'],['condensateur_alt','condensateur'],['boite_noire','boîte noire'],['borne_sur_rail','borne sur rail'],['souce_autonome','source autonome']];
+const FBORNE=['elec_contact','elec_recep','alim_ph1','alim_ph2','alim_ph3','alim_N','entrée_fonction','sortie_fonction','rien'];
+const TENS=[['rien','rien'],['Ac','alternatif (Ac)'],['dc','continu (dc)']];
+const LAYERS=['fixe','init','f1','f2'];
+const LAYER_TAG={fixe:'éléments_fixes',init:'éléments_mobiles_initiaux',f1:'éléments_mobiles_final1',f2:'éléments_mobiles_final2'};
+const STY=['Solid','Dash','Dot','DashDot'];
+
+/* ---------- utilitaires XML ---------- */
+function kid(el,t){if(!el)return null;for(const c of el.children)if(c.tagName===t)return c;return null;}
+function kids(el,t){const o=[];if(!el)return o;for(const c of el.children)if(c.tagName===t)o.push(c);return o;}
+function tx(el,t,d){const k=kid(el,t);return k?k.textContent:(d===undefined?'':d);}
+function nm(el,t,d){const v=parseFloat(String(tx(el,t,'')).replace(',','.'));return isNaN(v)?(d===undefined?0:d):v;}
+function ptsOf(cx){return kids(cx,'PointF').map(p=>[nm(p,'X'),nm(p,'Y')]);}
+function colCss(s){const m=String(s).match(/\d+/g);return m&&m.length>=3?'rgb('+m[0]+','+m[1]+','+m[2]+')':'#000';}
+function colHex(s){const m=String(s).match(/\d+/g);if(!m||m.length<3)return'#000000';return'#'+m.slice(0,3).map(v=>(+v).toString(16).padStart(2,'0')).join('');}
+function hexCol(h){return parseInt(h.slice(1,3),16)+'; '+parseInt(h.slice(3,5),16)+'; '+parseInt(h.slice(5,7),16);}
+function fontSz(f){const m=String(f).match(/([\d]+(?:[,.]\d+)?)\s*pt/i);return m?parseFloat(m[1].replace(',','.')):1;}
+function fontFam(f){return String(f).split(';')[0].trim()||'Arial';}
+function mkFont(fam,sz,sp){return fam+';'+(sp?' ':'')+String(sz).replace('.',',')+'pt';}
+function uuid(){const b=new Uint8Array(16);(window.crypto||{getRandomValues:a=>{for(let i=0;i<a.length;i++)a[i]=Math.random()*256;}}).getRandomValues(b);b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
+
+/* ---------- modèle ---------- */
+const XS=new XMLSerializer();
+const RAWG=new Set(['lignes','textes','polygones','arcs']);
+const DEFAULT_ORDER=['nom','éléments_fixes','éléments_mobiles_initiaux','éléments_mobiles_final1','éléments_mobiles_final2','nom_fonctionnels','bornes','zone','typ_ele','simul_init','simul_1','simul_2','type_simul','type_energie','simul_tension_fonctionnelle','simul_type_contact','Menu','P','cos','U','I_calibre','Magnétique','liste_3D','Identifiant','DAO_Simul','ancien_numéro_bibli_simulation','Rotation','Miroir','NomFichier','svg_fixe_x','svg_fixe_y','svg_initial_x','svg_initial_y','svg_final1_x','svg_final1_y','svg_final2_x','svg_final2_y','Tableau','TypeTableau','TypeTableauTriphase','couvercle','fond','modulaire','rail'];
+const LEAF={typ_ele:'typ',type_simul:'tsim',type_energie:'energie',simul_tension_fonctionnelle:'ten',simul_type_contact:'tcontact',Menu:'menu',P:'P',cos:'cos',U:'U',I_calibre:'I',Magnétique:'Mag',Identifiant:'id',DAO_Simul:'dao'};
+const MISC=['ancien_numéro_bibli_simulation','Rotation','Miroir','NomFichier','svg_fixe_x','svg_fixe_y','svg_initial_x','svg_initial_y','svg_final1_x','svg_final1_y','svg_final2_x','svg_final2_y','Tableau','TypeTableau','TypeTableauTriphase','couvercle','fond','modulaire','rail'];
+const MISC_DEF={'ancien_numéro_bibli_simulation':'-1',Rotation:'false',Miroir:'false',svg_fixe_x:'0',svg_fixe_y:'0',svg_initial_x:'0',svg_initial_y:'0',svg_final1_x:'0',svg_final1_y:'0',svg_final2_x:'0',svg_final2_y:'0',Tableau:'false',TypeTableau:'false',TypeTableauTriphase:'false',couvercle:'false',fond:'false',modulaire:'false',rail:'false'};
+const BORNE_STD=['x','y','nomborne','fonction_borne','orientation_borne_H','anglet','energie','repartiteur','index_borne'];
+const NF_ORDER=['nomf','xv','yv','justifv','xh','yh','justifh','font_text'];
+const ORD_LAYER={ordre_fixe:'fixe',ordre_mobiles_initiaux:'init',ordre_mobiles_final1:'f1',ordre_mobiles_final2:'f2'};
+function emptySym(){return{nom:'Nouveau composant',layers:{fixe:[],init:[],f1:[],f2:[]},extra:{fixe:[],init:[],f1:[],f2:[]},
+  nomf:{list:['K'],xv:1,yv:5,justifv:'gauche',xh:5,yh:1,justifh:'centre',font:'Arial;1,5pt',has:new Set(NF_ORDER)},
+  bornes:[],W:10,H:8,typ:'contact_esclave',sim:{init:[],s1:[],s2:[]},tsim:'rien',energie:'electrique',ten:'rien',tcontact:'rien',
+  menu:'Personalise',P:'0',cos:'0',U:'0',I:'0',Mag:'0',dao:'Simul',id:uuid(),misc:{},isNew:true,order:[],origJ:null};}
+function parseGroup(g){const L=[],X=[];if(!g)return{L,X};
+  for(const c of g.children)if(!RAWG.has(c.tagName))X.push(XS.serializeToString(c));
+  const ls=kid(g,'lignes');if(ls)for(const l of kids(ls,'ligne'))L.push({t:'line',pts:ptsOf(kid(l,'cordox')),col:tx(l,'couleur','0; 0; 0'),w:nm(l,'épaisseur',.1),st:tx(l,'style','Solid')});
+  const ts=kid(g,'textes');if(ts)for(const t of kids(ts,'texte'))L.push({t:'text',x:nm(t,'x'),y:nm(t,'y'),tex:tx(t,'tex'),col:tx(t,'couleur','0; 0; 0'),font:tx(t,'font_text','Arial; 1pt'),ang:nm(t,'angle')});
+  const ps=kid(g,'polygones');if(ps)for(const p of kids(ps,'polygone'))L.push({t:'poly',pts:ptsOf(kid(p,'cordox')),col:tx(p,'couleur','0; 0; 0'),alpha:tx(p,'alpha','0')});
+  const as=kid(g,'arcs');if(as)for(const a of kids(as,'arc'))L.push({t:'arc',x:nm(a,'x'),y:nm(a,'y'),w:nm(a,'largeur',1),h:nm(a,'hauteur',1),a0:nm(a,'angle_début'),sw:nm(a,'secteur_angulaire',360),fill:tx(a,'plein')==='true',col:tx(a,'couleur','0; 0; 0'),alpha:tx(a,'alpha','0'),lw:nm(a,'épaisseur',.1),st:tx(a,'style','Solid')});
+  return{L,X};}
+function parsePairs(g){return g?kids(g,'simul').map(s=>[nm(s,'borne1'),nm(s,'borne2'),tx(s,'sous_élément')==='true',[...s.children].filter(c=>!['borne1','borne2','sous_élément'].includes(c.tagName)).map(c=>XS.serializeToString(c))]):[];}
+function fromEl(el){
+  const S=emptySym();S.isNew=false;S.order=[];
+  S.nom=tx(el,'nom');
+  const HANDLED=new Set(['nom','éléments_fixes','éléments_mobiles_initiaux','éléments_mobiles_final1','éléments_mobiles_final2','nom_fonctionnels','bornes','zone','simul_init','simul_1','simul_2',...Object.keys(LEAF),...MISC]);
+  for(const c of el.children){const tg=c.tagName;if(tg==='CompVersion')continue;S.order.push(HANDLED.has(tg)?{tag:tg}:{tag:tg,raw:XS.serializeToString(c)});}
+  for(const L of LAYERS){const r=parseGroup(kid(el,LAYER_TAG[L]));S.layers[L]=r.L;S.extra[L]=r.X;}
+  S.origJ={};for(const L of LAYERS)S.origJ[L]=JSON.stringify(S.layers[L]);
+  const nf=kid(el,'nom_fonctionnels');
+  if(nf){const lst=kid(nf,'nomf');S.nomf={list:lst?kids(lst,'string').map(s=>s.textContent):[],xv:nm(nf,'xv'),yv:nm(nf,'yv'),justifv:tx(nf,'justifv','gauche'),xh:nm(nf,'xh'),yh:nm(nf,'yh'),justifh:tx(nf,'justifh','centre'),font:tx(nf,'font_text','Arial;1,5pt'),has:new Set([...nf.children].map(c=>c.tagName))};}
+  S.bornes=kids(kid(el,'bornes'),'borne').map(b=>({x:nm(b,'x'),y:nm(b,'y'),nom:tx(b,'nomborne'),fn:tx(b,'fonction_borne','elec_contact'),ori:nm(b,'orientation_borne_H'),ang:tx(b,'anglet','horizontal'),en:tx(b,'energie','rien'),
+    rep:kid(b,'repartiteur')?tx(b,'repartiteur'):undefined,idx:kid(b,'index_borne')?tx(b,'index_borne'):undefined,has:new Set([...b.children].map(c=>c.tagName)),xtra:[...b.children].filter(c=>!BORNE_STD.includes(c.tagName)).map(c=>XS.serializeToString(c))}));
+  const z=kid(el,'zone');S.W=nm(z,'largeur',10);S.H=nm(z,'hauteur',8);
+  S.sim={init:parsePairs(kid(el,'simul_init')),s1:parsePairs(kid(el,'simul_1')),s2:parsePairs(kid(el,'simul_2'))};
+  for(const k in LEAF)S[LEAF[k]]=tx(el,k,S[LEAF[k]]);
+  S.id=S.id||uuid();
+  for(const m of MISC){const k=kid(el,m);if(k)S.misc[m]=k.textContent;}
+  return S;}
+function parseXmlText(t){const d=new DOMParser().parseFromString(t,'application/xml');if(d.getElementsByTagName('parsererror').length)throw new Error('XML invalide');return d;}
+function fromTemplate(name){const d=parseXmlText(TPL[name]);const S=fromEl(d.documentElement);S.id=uuid();S.menu=S.menu||'Personalise';S.dao='Simul';S.origJ=null;return S;}
+
+/* ---------- sérialisation (fidèle : ce que l'éditeur ne gère pas est recopié tel quel) ---------- */
+function groupXml(L,ind,extra){
+  const o=[],lines=L.filter(i=>i.t==='line'),texts=L.filter(i=>i.t==='text'),polys=L.filter(i=>i.t==='poly'),arcs=L.filter(i=>i.t==='arc');
+  const P=(p,d)=>p.map(q=>d+'<PointF><X>'+N(q[0])+'</X><Y>'+N(q[1])+'</Y></PointF>');
+  if(lines.length){o.push(ind+'<lignes>');for(const l of lines){o.push(ind+'  <ligne>',ind+'    <couleur>'+E(l.col)+'</couleur>',ind+'    <épaisseur>'+N(l.w)+'</épaisseur>',ind+'    <style>'+E(l.st)+'</style>',ind+'    <cordox>',...P(l.pts,ind+'      '),ind+'    </cordox>',ind+'  </ligne>');}o.push(ind+'</lignes>');}
+  if(texts.length){o.push(ind+'<textes>');for(const t of texts)o.push(ind+'  <texte>',ind+'    <font_text>'+E(t.font)+'</font_text>',ind+'    <couleur>'+E(t.col)+'</couleur>',ind+'    <tex>'+E(t.tex)+'</tex>',ind+'    <angle>'+N(t.ang)+'</angle>',ind+'    <x>'+N(t.x)+'</x>',ind+'    <y>'+N(t.y)+'</y>',ind+'  </texte>');o.push(ind+'</textes>');}
+  if(polys.length){o.push(ind+'<polygones>');for(const p of polys)o.push(ind+'  <polygone>',ind+'    <couleur>'+E(p.col)+'</couleur>',ind+'    <alpha>'+E(p.alpha)+'</alpha>',ind+'    <cordox>',...P(p.pts,ind+'      '),ind+'    </cordox>',ind+'  </polygone>');o.push(ind+'</polygones>');}
+  if(arcs.length){o.push(ind+'<arcs>');for(const a of arcs)o.push(ind+'  <arc>',ind+'    <couleur>'+E(a.col)+'</couleur>',ind+'    <alpha>'+E(a.alpha)+'</alpha>',ind+'    <x>'+N(a.x)+'</x>',ind+'    <y>'+N(a.y)+'</y>',ind+'    <largeur>'+N(a.w)+'</largeur>',ind+'    <hauteur>'+N(a.h)+'</hauteur>',ind+'    <angle_début>'+N(a.a0)+'</angle_début>',ind+'    <secteur_angulaire>'+N(a.sw)+'</secteur_angulaire>',ind+'    <épaisseur>'+N(a.lw)+'</épaisseur>',ind+'    <style>'+E(a.st)+'</style>',ind+'    <plein>'+(a.fill?'true':'false')+'</plein>',ind+'  </arc>');o.push(ind+'</arcs>');}
+  for(const x of extra||[])o.push(ind+x);
+  return o;}
+function symOrder(S){
+  let ord;
+  if(S.isNew||!S.order.length)ord=DEFAULT_ORDER.map(t=>t==='liste_3D'?{tag:t,raw:'<liste_3D />'}:{tag:t});
+  else{ord=S.order.slice();
+    const need=[S.nom?'nom':'','simul_init','simul_1','simul_2','type_simul','DAO_Simul'];
+    for(const t of need){if(!t||ord.some(e=>e.tag===t))continue;const k=t==='simul_init'?S.sim.init:t==='simul_1'?S.sim.s1:t==='simul_2'?S.sim.s2:[1];if(!k.length)continue;
+      let at=-1;for(let j=DEFAULT_ORDER.indexOf(t)-1;j>=0&&at<0;j--)at=ord.findIndex(e=>e.tag===DEFAULT_ORDER[j]);
+      ord.splice(at+1,0,{tag:t});}}
+  return ord;}
+function symXml(S,ind){
+  ind=ind||'    ';const o=[],i1=ind+'  ',i2=ind+'    ';
+  o.push(ind+'<symbole>');
+  const pairs=(tag,L)=>{if(!L.length)return;o.push(i1+'<'+tag+'>');for(const p of L)o.push(i2+'<simul>',i2+'  <borne1>'+p[0]+'</borne1>',i2+'  <borne2>'+p[1]+'</borne2>',...(p[3]||[]).map(x=>i2+'  '+x),i2+'  <sous_élément>'+(p[2]?'true':'false')+'</sous_élément>',i2+'</simul>');o.push(i1+'</'+tag+'>');};
+  for(const e of symOrder(S)){const t=e.tag;
+    if(t==='nom'){o.push(i1+'<nom>'+E(S.nom)+'</nom>');continue;}
+    const ly=Object.keys(LAYER_TAG).find(k=>LAYER_TAG[k]===t);
+    if(ly){const g=groupXml(S.layers[ly],i2,S.extra[ly]);o.push(g.length?i1+'<'+t+'>':i1+'<'+t+' />');if(g.length){o.push(...g,i1+'</'+t+'>');}continue;}
+    if(t==='nom_fonctionnels'){const f=S.nomf;o.push(i1+'<nom_fonctionnels>');
+      for(const k of NF_ORDER){if(!f.has.has(k))continue;
+        if(k==='nomf')o.push(f.list.length?i2+'<nomf>':i2+'<nomf />',...(f.list.length?f.list.map(s=>i2+'  <string>'+E(s)+'</string>').concat([i2+'</nomf>']):[]));
+        else if(k==='font_text')o.push(i2+'<font_text>'+E(f.font)+'</font_text>');
+        else o.push(i2+'<'+k+'>'+(k.startsWith('justif')?E(f[k]):N(f[k]))+'</'+k+'>');}
+      o.push(i1+'</nom_fonctionnels>');continue;}
+    if(t==='bornes'){if(!S.bornes.length){o.push(i1+'<bornes />');continue;}o.push(i1+'<bornes>');
+      S.bornes.forEach(b=>{const h=b.has||new Set(['x','y','nomborne','fonction_borne','orientation_borne_H','anglet','energie','repartiteur','index_borne']);
+        o.push(i2+'<borne>');const f={x:N(b.x),y:N(b.y),nomborne:E(b.nom),fonction_borne:E(b.fn),orientation_borne_H:N(b.ori),anglet:E(b.ang),energie:E(b.en),repartiteur:b.rep!==undefined?E(b.rep):'0',index_borne:b.idx!==undefined?E(b.idx):'0'};
+        for(const k of ['x','y','nomborne','fonction_borne','orientation_borne_H','anglet','energie','repartiteur','index_borne'])if(h.has(k)||b.rep!==undefined&&k==='repartiteur'||b.idx!==undefined&&k==='index_borne')o.push(i2+'  <'+k+'>'+f[k]+'</'+k+'>');
+        for(const x of b.xtra||[])o.push(i2+'  '+x);
+        o.push(i2+'</borne>');});
+      o.push(i1+'</bornes>');continue;}
+    if(t==='zone'){o.push(i1+'<zone>',i2+'<largeur>'+N(S.W)+'</largeur>',i2+'<hauteur>'+N(S.H)+'</hauteur>',i1+'</zone>');continue;}
+    if(t==='simul_init'){pairs(t,S.sim.init);continue;}if(t==='simul_1'){pairs(t,S.sim.s1);continue;}if(t==='simul_2'){pairs(t,S.sim.s2);continue;}
+    if(LEAF[t]){o.push(i1+'<'+t+'>'+E(S[LEAF[t]])+'</'+t+'>');continue;}
+    if(MISC.includes(t)){const v=S.misc[t]!==undefined?S.misc[t]:(t==='NomFichier'?S.nom.replace(/\.$/,''):MISC_DEF[t]);o.push(i1+'<'+t+'>'+E(v)+'</'+t+'>');continue;}
+    if(ORD_LAYER[t]&&S.origJ&&JSON.stringify(S.layers[ORD_LAYER[t]])!==S.origJ[ORD_LAYER[t]])continue; // l'ordre d'affichage ne correspondrait plus au dessin modifié
+    if(e.raw)o.push(i1+e.raw);}
+  o.push(ind+'</symbole>');return o.join('\n');}
+function libXml(S){return '<?xml version="1.0" encoding="utf-8"?>\n<bibli xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">\n  <bibl>\n'+symXml(S,'    ')+'\n  </bibl>\n</bibli>\n';}
+
+/* ---------- état ---------- */
+let S=emptySym(),sel=null,tool='select',hist=[],draft=null,drag=null,src=null; // src={text,name,kind,idx}
+let vb=[-3,-3,16,14];
+const snapV=()=>parseFloat($('csSnap').value)||0;
+const sn=v=>{const s=snapV();return s?Math.round(v/s)*s:Math.round(v*100)/100;};
+const curL=()=>$('csLayer').value;
+const jrep=(k,v)=>v instanceof Set?{__set:[...v]}:v,jrev=(k,v)=>v&&v.__set?new Set(v.__set):v;
+function pushH(){hist.push(JSON.stringify(S,jrep));if(hist.length>80)hist.shift();}
+function setStatus(id,cls,msg){const e=$(id);if(!e)return;e.className='status '+cls;e.textContent=msg;}
+
+/* ---------- rendu ---------- */
+function dashOf(st,w){return /^dashdot/i.test(st)?'1.2 .5 .3 .5':/^dash/i.test(st)?'1.2 .6':/^dot/i.test(st)?'.2 .5':'';}
+function itemSvg(it,l,i,isSel,dim){
+  const dat=' data-l="'+l+'" data-i="'+i+'"',op=dim?' opacity=".28"':'';
+  let s='';
+  const hl=isSel?'#1e90ff':null;
+  if(it.t==='line'||it.t==='poly'){
+    const pts=it.pts.map(p=>N(p[0])+','+N(p[1])).join(' ');
+    if(hl)s+='<'+(it.t==='poly'?'polygon':'polyline')+' points="'+pts+'" fill="none" stroke="'+hl+'" stroke-opacity=".35" stroke-width=".9" stroke-linejoin="round"/>';
+    if(it.t==='line'){const d=dashOf(it.st);s+='<polyline'+dat+op+' points="'+pts+'" fill="none" stroke="'+colCss(it.col)+'" stroke-width="'+N(Math.max(it.w,.15))+'" stroke-linecap="round"'+(d?' stroke-dasharray="'+d+'"':'')+'/>';}
+    else s+='<polygon'+dat+op+' points="'+pts+'" fill="'+colCss(it.col)+'" stroke="'+colCss(it.col)+'" stroke-width=".1"/>';
+  }else if(it.t==='arc'){
+    const cx=it.x+it.w/2,cy=it.y+it.h/2,n=Math.max(8,Math.ceil(Math.abs(it.sw)/10)),pp=[];
+    for(let k=0;k<=n;k++){const t=(it.a0+it.sw*k/n)*Math.PI/180;pp.push(N(cx+it.w/2*Math.cos(t))+','+N(cy+it.h/2*Math.sin(t)));}
+    const closed=Math.abs(it.sw)>=360,d=dashOf(it.st);
+    if(hl)s+='<polyline points="'+pp.join(' ')+'" fill="none" stroke="'+hl+'" stroke-opacity=".35" stroke-width=".9"/>';
+    s+='<'+(closed?'polygon':'polyline')+dat+op+' points="'+pp.join(' ')+'" fill="'+(it.fill?colCss(it.col):'none')+'" stroke="'+colCss(it.col)+'" stroke-width="'+N(Math.max(it.lw,.15))+'"'+(d?' stroke-dasharray="'+d+'"':'')+'/>';
+  }else if(it.t==='text'){
+    const fs=fontSz(it.font)*TS,v=it.tex.charAt(0)==="'";
+    const box=textBox(it);
+    if(hl)s+='<rect x="'+N(box[0])+'" y="'+N(box[1])+'" width="'+N(box[2])+'" height="'+N(box[3])+'" fill="'+hl+'" fill-opacity=".15" stroke="'+hl+'" stroke-width=".1"/>';
+    s+='<text'+dat+op+' transform="translate('+N(it.x)+' '+N(it.y)+') rotate('+N(it.ang)+')" font-family="'+E(fontFam(it.font))+',Arial,sans-serif" font-size="'+N(fs)+'" dominant-baseline="hanging" fill="'+(v?'#b0b':colCss(it.col))+'"'+(v?' font-style="italic"':'')+' xml:space="preserve">'+E(it.tex)+'</text>';
+  }
+  return s;}
+function textBox(it){const fs=fontSz(it.font)*TS,w=Math.max(.8,it.tex.length*fs*.56);return[it.x,it.y,w,fs*1.15];}
+function bornesSvg(edit,links){
+  let s='';
+  if(links){for(const [a,b] of links){const A=S.bornes[a],B=S.bornes[b];if(A&&B&&a!==b)s+='<line x1="'+N(A.x)+'" y1="'+N(A.y)+'" x2="'+N(B.x)+'" y2="'+N(B.y)+'" stroke="#16a34a" stroke-width=".45" stroke-dasharray=".9 .6" stroke-linecap="round"/>';}}
+  S.bornes.forEach((b,i)=>{
+    const on=sel&&sel.k==='borne'&&sel.i===i;
+    s+='<circle data-b="'+i+'" cx="'+N(b.x)+'" cy="'+N(b.y)+'" r="'+(edit?.55:.4)+'" fill="'+(on?'#1e90ff':'#e11d48')+'" fill-opacity=".85" stroke="#fff" stroke-width=".1"/>';
+    const off=b.ori===0?[-.9,-.9,'end']:b.ori===1?[.9,-.9,'start']:b.ori===2?[0,-1.1,'middle']:[0,1.9,'middle'];
+    s+='<text x="'+N(b.x+off[0])+'" y="'+N(b.y+off[1])+'" font-size="'+(edit?1:.9)+'" font-family="Arial,sans-serif" text-anchor="'+off[2]+'" fill="#be123c">'+E(i+':'+b.nom)+'</text>';
+  });
+  return s;}
+function gridSvg(){const st=snapV()>=.5?snapV():1,x0=Math.floor(vb[0]),y0=Math.floor(vb[1]),x1=Math.ceil(vb[0]+vb[2]),y1=Math.ceil(vb[1]+vb[3]);let s='';
+  if(vb[2]>140)return'';
+  for(let x=Math.ceil(x0/st)*st;x<=x1;x+=st)s+='<line x1="'+x+'" y1="'+y0+'" x2="'+x+'" y2="'+y1+'" stroke="#000" stroke-opacity="'+(x%2===0?.1:.05)+'" stroke-width=".05"/>';
+  for(let y=Math.ceil(y0/st)*st;y<=y1;y+=st)s+='<line x1="'+x0+'" y1="'+y+'" x2="'+x1+'" y2="'+y+'" stroke="#000" stroke-opacity="'+(y%2===0?.1:.05)+'" stroke-width=".05"/>';
+  return s;}
+function renderEditor(){
+  const host=$('csHost');let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb.map(N).join(' ')+'" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block;touch-action:none">';
+  s+=gridSvg();
+  s+='<rect x="0" y="0" width="'+N(S.W)+'" height="'+N(S.H)+'" fill="none" stroke="#64748b" stroke-width=".12" stroke-dasharray=".8 .5"/>';
+  const act=curL(),showAll=$('csShowAll').checked;
+  const order=showAll?LAYERS.filter(l=>l!==act&&l!=='fixe').concat(['fixe']):['fixe'];
+  if(showAll)for(const l of order){if(l==='fixe')continue;S.layers[l].forEach((it,i)=>s+=itemSvg(it,l,i,false,true));}
+  S.layers.fixe.forEach((it,i)=>s+=itemSvg(it,'fixe',i,sel&&sel.k==='item'&&sel.l==='fixe'&&sel.i===i,act!=='fixe'&&false));
+  if(act!=='fixe')S.layers[act].forEach((it,i)=>s+=itemSvg(it,act,i,sel&&sel.k==='item'&&sel.l===act&&sel.i===i,false));
+  s+=bornesSvg(true);
+  // poignées de sommets
+  if(sel&&sel.k==='item'){const it=S.layers[sel.l][sel.i];if(it&&it.pts)it.pts.forEach(p=>s+='<rect x="'+N(p[0]-.35)+'" y="'+N(p[1]-.35)+'" width=".7" height=".7" fill="#fff" stroke="#1e90ff" stroke-width=".12"/>');}
+  if(draft)s+=draftSvg();
+  s+='</svg>';host.innerHTML=s;}
+function draftSvg(){const d=draft;if(d.k==='pts'){const p=d.pts.concat(d.cur?[d.cur]:[]);return'<polyline points="'+p.map(q=>N(q[0])+','+N(q[1])).join(' ')+'" fill="'+(d.tool==='poly'?'rgba(30,144,255,.2)':'none')+'" stroke="#1e90ff" stroke-width=".2" stroke-dasharray=".5 .4"/>'+d.pts.map(q=>'<circle cx="'+N(q[0])+'" cy="'+N(q[1])+'" r=".3" fill="#1e90ff"/>').join('');}
+  if(d.k==='box'){const x=Math.min(d.a[0],d.b[0]),y=Math.min(d.a[1],d.b[1]),w=Math.abs(d.a[0]-d.b[0]),h=Math.abs(d.a[1]-d.b[1]);return d.tool==='ell'?'<ellipse cx="'+N(x+w/2)+'" cy="'+N(y+h/2)+'" rx="'+N(w/2)+'" ry="'+N(h/2)+'" fill="none" stroke="#1e90ff" stroke-width=".2" stroke-dasharray=".5 .4"/>':'<rect x="'+N(x)+'" y="'+N(y)+'" width="'+N(w)+'" height="'+N(h)+'" fill="none" stroke="#1e90ff" stroke-width=".2" stroke-dasharray=".5 .4"/>';}
+  return'';}
+function fitView(){const w=Math.max(S.W,4),h=Math.max(S.H,4),m=3,host=$('csHost'),r=(host.clientWidth||600)/(host.clientHeight||340);
+  let vw=w+2*m,vh=h+2*m;if(vw/vh<r){vw=vh*r;}else{vh=vw/r;}
+  vb=[w/2-vw/2,h/2-vh/2,vw,vh];}
+function zoomBy(f,cx,cy){const nw=vb[2]/f,nh=vb[3]/f;vb[0]+=(vb[2]-nw)*cx;vb[1]+=(vb[3]-nh)*cy;vb[2]=nw;vb[3]=nh;renderEditor();}
+
+/* ---------- connexité (simulation) ---------- */
+function groups(pairs){const par=S.bornes.map((_,i)=>i);const f=x=>par[x]===x?x:(par[x]=f(par[x]));
+  for(const p of pairs){if(p[0]<par.length&&p[1]<par.length)par[f(p[0])]=f(p[1]);}
+  return f;}
+function connLinks(pairs){return pairs.filter(p=>p[0]!==p[1]&&p[0]<S.bornes.length&&p[1]<S.bornes.length).map(p=>[p[0],p[1]]);}
+const STATES=[['init','Repos','init'],['s1','État 1','f1'],['s2','État 2','f2']];
+function renderPrev(){
+  const host=$('csPrev');let h='';
+  for(const [k,lab,lay] of STATES){
+    const pairs=S.sim[k];
+    const bb=Math.max(S.W,4),hh=Math.max(S.H,4),m=2;
+    let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+(-m)+' '+(-m)+' '+(bb+2*m)+' '+(hh+2*m)+'" preserveAspectRatio="xMidYMid meet">';
+    S.layers.fixe.forEach((it,i)=>s+=itemSvg(it,'fixe',i,false,false));
+    S.layers[lay].forEach((it,i)=>s+=itemSvg(it,lay,i,false,false));
+    s+=bornesSvg(false,connLinks(pairs))+'</svg>';
+    const f=groups(pairs),comp={};S.bornes.forEach((b,i)=>{(comp[f(i)]=comp[f(i)]||[]).push(b.nom||i);});
+    const txt=Object.values(comp).filter(a=>a.length>1).map(a=>a.join('–')).join(' ; ')||'aucune borne reliée';
+    h+='<div class="cs-pv"><div class="cap">'+lab+' — '+E(txt)+'</div>'+s+'</div>';
+  }
+  host.innerHTML=h;
+  // test de continuité
+  const opts=S.bornes.map((b,i)=>'<option value="'+i+'">'+i+' : '+E(b.nom)+'</option>').join('');
+  const a=$('csTa'),b=$('csTb'),va=a.value,vb2=b.value;a.innerHTML=opts;b.innerHTML=opts;
+  if(va!==''&&+va<S.bornes.length)a.value=va;if(vb2!==''&&+vb2<S.bornes.length&&vb2!==a.value)b.value=vb2;else b.value=S.bornes.length>1?String(a.value==='1'?0:1):'0';
+  testCont();}
+function testCont(){const a=+$('csTa').value,b=+$('csTb').value;if(!S.bornes.length||isNaN(a)||isNaN(b)){$('csTres').textContent='';return;}
+  const r=STATES.map(([k,lab])=>{const f=groups(S.sim[k]);return lab+' : '+(f(a)===f(b)?'continuité':'ouvert');});$('csTres').textContent=r.join('  ·  ');}
+
+/* ---------- règles ---------- */
+function renderRules(){
+  const host=$('csRules');let h='';
+  const opts=i=>S.bornes.map((b,j)=>'<option value="'+j+'"'+(j===i?' selected':'')+'>'+j+' : '+E(b.nom)+'</option>').join('');
+  for(const [k,lab] of STATES){
+    h+='<div class="cs-rule"><h4>'+lab+'</h4>';
+    S.sim[k].forEach((p,r)=>{h+='<div class="cs-pair" data-k="'+k+'" data-r="'+r+'"><select data-f="0">'+opts(p[0])+'</select><span>↔</span><select data-f="1">'+opts(p[1])+'</select><label style="font-size:11px;white-space:nowrap"><input type="checkbox" data-f="2"'+(p[2]?' checked':'')+'> sous-él.</label><button class="btn btn-ghost btn-xs" data-del="1">✕</button></div>';});
+    h+='<button class="btn btn-ghost btn-xs" data-add="'+k+'"'+(S.bornes.length<1?' disabled':'')+'>+ liaison</button></div>';
+  }
+  host.innerHTML=h;}
+$('csRules').addEventListener('change',e=>{const row=e.target.closest('.cs-pair');if(!row)return;pushH();const p=S.sim[row.dataset.k][+row.dataset.r];const f=e.target.dataset.f;
+  if(f==='2')p[2]=e.target.checked;else p[+f]=+e.target.value;refreshAll(true);});
+$('csRules').addEventListener('click',e=>{
+  const add=e.target.closest('[data-add]');if(add){pushH();const k=add.dataset.add;S.sim[k].push([0,Math.min(1,S.bornes.length-1),false]);refreshAll();return;}
+  const del=e.target.closest('[data-del]');if(del){const row=del.closest('.cs-pair');pushH();S.sim[row.dataset.k].splice(+row.dataset.r,1);refreshAll();}});
+function preset(kind){pushH();
+  if(S.bornes.length<2){setStatus('stCs','err','Pose d\'abord au moins deux bornes.');return;}
+  if(kind==='NO'){S.sim={init:[],s1:[[0,1,false]],s2:[]};S.typ='contact_esclave';S.tsim='rien';}
+  if(kind==='NF'){S.sim={init:[[0,1,false]],s1:[],s2:[]};S.typ='contact_esclave';S.tsim='rien';}
+  if(kind==='coil'){S.sim={init:[[0,1,false]],s1:[[0,1,false]],s2:[[0,1,false]]};S.typ='recepteur';S.tsim='bobine';S.ten='Ac';}
+  S.dao='Simul';refreshAll();syncForm();}
+$('csPresetNO').onclick=()=>preset('NO');$('csPresetNF').onclick=()=>preset('NF');$('csPresetCoil').onclick=()=>preset('coil');
+
+/* ---------- validations (faits relevés dans la bibliothèque) ---------- */
+function bbox(){let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;const e=(x,y)=>{x1=Math.min(x1,x);y1=Math.min(y1,y);x2=Math.max(x2,x);y2=Math.max(y2,y);};
+  for(const L of LAYERS)for(const it of S.layers[L]){
+    if(it.pts)it.pts.forEach(p=>e(p[0],p[1]));
+    else if(it.t==='arc'){e(it.x,it.y);e(it.x+it.w,it.y+it.h);}
+    else if(it.t==='text'){const b=textBox(it);e(b[0],b[1]);e(b[0]+b[2],b[1]+b[3]);}}
+  S.bornes.forEach(b=>e(b.x,b.y));
+  return x1>1e8?null:[x1,y1,x2,y2];}
+function renderWarn(){
+  const w=[];const nb=S.bornes.length,all=[].concat(S.sim.init,S.sim.s1,S.sim.s2);
+  if(!S.nom.trim())w.push('Le nom du symbole est vide.');
+  if(S.dao==='DAO'&&(S.tsim!=='rien'||all.length))w.push('Mode « Dessin seul (DAO) » : Schémaplic ignore les règles de simulation. Passe en « Simulable ».');
+  if(S.dao==='Simul'&&S.typ==='recepteur'&&S.tsim==='rien')w.push('Récepteur simulable sans comportement : choisis un type (bobine, lampe…), sinon il ne consomme rien.');
+  if(S.dao==='Simul'&&!all.length&&S.typ!=='texte'&&S.typ!=='cadre')w.push('Aucune liaison de bornes dans aucun état : le composant ne conduira jamais.');
+  if(all.some(p=>p[0]>=nb||p[1]>=nb))w.push('Une liaison pointe vers une borne inexistante.');
+  const names=S.bornes.map(b=>b.nom.trim());if(names.some(n=>!n))w.push('Une borne n\'a pas de nom.');
+  if(new Set(names).size!==names.length)w.push('Deux bornes portent le même nom.');
+  if(S.dao==='Simul'&&S.typ.startsWith('contact_')&&nb<2)w.push('Un contact a besoin d\'au moins deux bornes.');
+  const s1only=(S.sim.s1.length&&JSON.stringify(S.sim.s1)!==JSON.stringify(S.sim.init));
+  if(s1only&&!S.layers.f1.length)w.push('L\'état 1 change les liaisons mais le calque « État 1 » est vide : le dessin ne changera pas à l\'écran.');
+  const bb=bbox();if(bb&&(bb[2]>S.W+.01||bb[3]>S.H+.01||bb[0]<-.01||bb[1]<-.01))w.push('Le dessin dépasse la zone du symbole ('+N(S.W)+'×'+N(S.H)+') : utilise « Ajuster au dessin ».');
+  const nx=LAYERS.reduce((a,l)=>a+S.extra[l].length,0)+S.order.filter(e=>e.raw&&!/^ordre_/.test(e.tag)&&e.tag!=='liste_3D').length;
+  if(nx)w.push('Ce symbole contient '+nx+' élément(s) que l\'éditeur ne dessine pas (chambres, butées, sous-symboles, SVG…) : ils sont conservés tels quels à l\'export.');
+  $('csWarn').innerHTML=w.length?w.map(x=>'⚠ '+E(x)).join('<br>'):'<span class="ok">✓ Aucune incohérence détectée (cela ne remplace pas un essai dans Schémaplic).</span>';}
+
+/* ---------- formulaire ---------- */
+function opt(list,val){const a=list.map(x=>Array.isArray(x)?x:[x,x]);if(!a.some(x=>x[0]===val))a.push([val,val+' (hors liste)']);return a.map(x=>'<option value="'+E(x[0])+'"'+(x[0]===val?' selected':'')+'>'+E(x[1])+'</option>').join('');}
+function syncForm(){
+  $('csNom').value=S.nom;$('csMenu').value=S.menu;
+  $('csTypEle').innerHTML=opt(TYP_ELE,S.typ);$('csTypeSim').innerHTML=opt(TYPE_SIM,S.tsim);$('csTens').innerHTML=opt(TENS,S.ten);
+  $('csDao').value=S.dao==='DAO'?'DAO':'Simul';$('csRep').value=S.nomf.list.join(', ');
+  $('csP').value=S.P;$('csCos').value=S.cos;$('csU').value=S.U;$('csI').value=S.I;$('csMag').value=S.Mag;
+  $('csXv').value=S.nomf.xv;$('csYv').value=S.nomf.yv;$('csJv').value=S.nomf.justifv;$('csXh').value=S.nomf.xh;$('csYh').value=S.nomf.yh;$('csJh').value=S.nomf.justifh;
+  $('csW').value=S.W;$('csH').value=S.H;}
+const bind=(id,fn)=>{const el=$(id);el.addEventListener('change',()=>{pushH();fn(el.value);refreshAll(true);});};
+bind('csNom',v=>S.nom=v);bind('csMenu',v=>S.menu=v);bind('csTypEle',v=>S.typ=v);bind('csTypeSim',v=>S.tsim=v);bind('csTens',v=>S.ten=v);bind('csDao',v=>S.dao=v);
+bind('csRep',v=>S.nomf.list=v.split(',').map(x=>x.trim()).filter(Boolean));
+bind('csP',v=>S.P=v);bind('csCos',v=>S.cos=v);bind('csU',v=>S.U=v);bind('csI',v=>S.I=v);bind('csMag',v=>S.Mag=v);
+bind('csXv',v=>S.nomf.xv=+v);bind('csYv',v=>S.nomf.yv=+v);bind('csJv',v=>S.nomf.justifv=v);bind('csXh',v=>S.nomf.xh=+v);bind('csYh',v=>S.nomf.yh=+v);bind('csJh',v=>S.nomf.justifh=v);
+bind('csW',v=>S.W=Math.max(1,+v||S.W));bind('csH',v=>S.H=Math.max(1,+v||S.H));
+$('csFitZone').onclick=()=>{const bb=bbox();if(!bb)return;pushH();S.W=Math.ceil(bb[2]*2)/2;S.H=Math.ceil(bb[3]*2)/2;syncForm();refreshAll(true);};
+
+/* ---------- propriétés de la sélection ---------- */
+function getSel(){if(!sel)return null;if(sel.k==='borne')return S.bornes[sel.i]||null;return(S.layers[sel.l]||[])[sel.i]||null;}
+function numRow(lab,key,o,step){return'<label>'+lab+'<input type="number" step="'+(step||.5)+'" data-p="'+key+'" value="'+N(o[key])+'"></label>';}
+function renderProps(){
+  const host=$('csProps'),o=getSel();
+  if(!o){host.innerHTML='<span class="cs-muted">Rien de sélectionné. Outil Sélection : clique un élément ou une borne.</span>';return;}
+  let h='';
+  if(sel.k==='borne'){
+    h+='<label>Nom<input type="text" data-p="nom" value="'+E(o.nom)+'"></label>'+numRow('x','x',o)+numRow('y','y',o)
+     +'<label>Fonction<select data-p="fn">'+opt(FBORNE,o.fn)+'</select></label>'
+     +'<label>Côté<select data-p="ori">'+[['0','gauche'],['1','droite'],['2','haut'],['3','bas']].map(a=>'<option value="'+a[0]+'"'+(+a[0]===o.ori?' selected':'')+'>'+a[1]+'</option>').join('')+'</select></label>'
+     +'<label>Texte du nom<select data-p="ang"><option value="horizontal"'+(o.ang==='horizontal'?' selected':'')+'>horizontal</option><option value="vertical"'+(o.ang==='vertical'?' selected':'')+'>vertical</option></select></label>'
+     +'<span class="cs-muted">Indice de la borne : '+sel.i+'</span>';
+  }else{
+    if(o.t==='line'||o.t==='arc'){h+='<label>Couleur<input type="color" data-p="col" value="'+colHex(o.col)+'"></label>'
+      +'<label>Épaisseur<input type="number" step=".05" min=".05" data-p="'+(o.t==='arc'?'lw':'w')+'" value="'+N(o.t==='arc'?o.lw:o.w)+'"></label>'
+      +'<label>Style<select data-p="st">'+opt(STY,o.st)+'</select></label>';}
+    if(o.t==='poly')h+='<label>Couleur<input type="color" data-p="col" value="'+colHex(o.col)+'"></label>';
+    if(o.t==='arc')h+=numRow('x','x',o)+numRow('y','y',o)+numRow('largeur','w',o)+numRow('hauteur','h',o)+numRow('départ °','a0',o,5)+numRow('secteur °','sw',o,5)+'<label>Plein<input type="checkbox" data-p="fill"'+(o.fill?' checked':'')+'></label>';
+    if(o.t==='text'){h+='<label>Texte<input type="text" data-p="tex" value="'+E(o.tex)+'"></label>'+numRow('x','x',o)+numRow('y','y',o)
+      +'<label>Taille (pt)<input type="number" step=".5" min=".5" data-p="_sz" value="'+fontSz(o.font)+'"></label>'+numRow('angle °','ang',o,90)
+      +'<label>Couleur<input type="color" data-p="col" value="'+colHex(o.col)+'"></label><span class="cs-muted">Un texte commençant par \' est un champ variable rempli par Schémaplic.</span>';}
+    if(o.pts)h+='<span class="cs-muted">'+o.pts.length+' points — glisse les carrés pour déformer.</span>';
+    h+='<label>Copier vers<select id="csCopyTo"><option value="">…</option>'+LAYERS.filter(l=>l!==sel.l).map(l=>'<option value="'+l+'">'+({fixe:'Fixe',init:'Repos',f1:'État 1',f2:'État 2'})[l]+'</option>').join('')+'</select></label>';
+  }
+  host.innerHTML=h;}
+$('csProps').addEventListener('change',e=>{
+  if(e.target.id==='csCopyTo'){const to=e.target.value,o=getSel();if(!to||!o)return;pushH();S.layers[to].push(JSON.parse(JSON.stringify(o)));refreshAll(true);return;}
+  const k=e.target.dataset.p,o=getSel();if(!k||!o)return;pushH();let v=e.target.type==='checkbox'?e.target.checked:e.target.value;
+  if(k==='_sz'){o.font=mkFont(fontFam(o.font),parseFloat(v)||1,/;\s/.test(o.font));}
+  else if(k==='col')o[k]=hexCol(v);
+  else if(['nom','fn','ang','st','tex'].includes(k)&&!(k==='ang'&&o.t==='text'))o[k]=v;
+  else if(k==='fill')o[k]=v;
+  else o[k]=parseFloat(v)||0;
+  if(sel.k==='borne'&&k==='ori')o.ori=+v;
+  refreshAll(true);});
+
+/* ---------- interactions ---------- */
+function ptOf(e){const svg=$('csHost').querySelector('svg');if(!svg)return[0,0];const m=svg.getScreenCTM();if(!m)return[0,0];const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(m.inverse());return[q.x,q.y];}
+function tol(){const h=$('csHost');return vb[2]/Math.max(h.clientWidth,1)*12;}
+function dSeg(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);}
+function hitItem(it,p,tl){
+  if(it.t==='line'){for(let i=0;i<it.pts.length-1;i++)if(dSeg(p,it.pts[i],it.pts[i+1])<=tl)return true;return false;}
+  if(it.t==='poly'){let c=false;const P=it.pts;for(let i=0,j=P.length-1;i<P.length;j=i++){if(((P[i][1]>p[1])!==(P[j][1]>p[1]))&&(p[0]<(P[j][0]-P[i][0])*(p[1]-P[i][1])/(P[j][1]-P[i][1])+P[i][0]))c=!c;}return c;}
+  if(it.t==='arc'){const cx=it.x+it.w/2,cy=it.y+it.h/2,rx=Math.max(it.w/2,.01),ry=Math.max(it.h/2,.01),d=Math.hypot((p[0]-cx)/rx,(p[1]-cy)/ry);return it.fill&&d<=1||Math.abs(d-1)*Math.min(rx,ry)<=tl;}
+  if(it.t==='text'){const b=textBox(it);return p[0]>=b[0]-tl/2&&p[0]<=b[0]+b[2]+tl/2&&p[1]>=b[1]-tl/2&&p[1]<=b[1]+b[3]+tl/2;}
+  return false;}
+function pick(p){const tl=tol();
+  for(let i=0;i<S.bornes.length;i++)if(Math.hypot(p[0]-S.bornes[i].x,p[1]-S.bornes[i].y)<=Math.max(.8,tl))return{k:'borne',i};
+  const act=curL(),ls=act==='fixe'?['fixe']:[act,'fixe'];
+  for(const l of ls)for(let i=S.layers[l].length-1;i>=0;i--)if(hitItem(S.layers[l][i],p,tl))return{k:'item',l,i};
+  return null;}
+function vertexAt(p){const o=getSel();if(!o||!o.pts)return-1;const tl=Math.max(.7,tol());for(let i=0;i<o.pts.length;i++)if(Math.hypot(p[0]-o.pts[i][0],p[1]-o.pts[i][1])<=tl)return i;return-1;}
+function sideOf(x,y){const d=[Math.abs(x),Math.abs(S.W-x),Math.abs(y),Math.abs(S.H-y)];return d.indexOf(Math.min.apply(null,d));}
+function finishDraft(){if(draft&&draft.k==='pts'&&draft.pts.length>=2){pushH();const L=curL();
+    S.layers[L].push(draft.tool==='poly'?{t:'poly',pts:draft.pts.slice(),col:'255; 255; 0',alpha:'0'}:{t:'line',pts:draft.pts.slice(),col:'0; 0; 0',w:.1,st:'Solid'});
+    sel={k:'item',l:L,i:S.layers[L].length-1};}
+  draft=null;refreshAll(true);}
+const host0=$('csHost');
+host0.addEventListener('pointerdown',e=>{
+  if(e.button>0)return;const p=ptOf(e),q=[sn(p[0]),sn(p[1])];host0.setPointerCapture(e.pointerId);
+  if(tool==='select'){
+    const vi=vertexAt(p);
+    if(vi>=0){pushH();drag={k:'vtx',i:vi,moved:false};return;}
+    const h=pick(p);sel=h;
+    if(h){pushH();drag={k:'move',last:q,moved:false};}else drag={k:'pan',last:[e.clientX,e.clientY]};
+    refreshAll(false);return;}
+  if(tool==='line'||tool==='poly'){if(!draft||draft.k!=='pts')draft={k:'pts',tool,pts:[],cur:null};
+    const last=draft.pts[draft.pts.length-1];if(!last||last[0]!==q[0]||last[1]!==q[1])draft.pts.push(q);draft.cur=q;renderEditor();return;}
+  if(tool==='rect'||tool==='ell'){draft={k:'box',tool,a:q,b:q};renderEditor();return;}
+  if(tool==='text'){pushH();const L=curL();S.layers[L].push({t:'text',x:q[0],y:q[1],tex:'Texte',col:'0; 0; 0',font:'Arial; 1pt',ang:0});sel={k:'item',l:L,i:S.layers[L].length-1};setTool('select');refreshAll(true);return;}
+  if(tool==='borne'){pushH();const side=sideOf(q[0],q[1]);S.bornes.push({x:q[0],y:q[1],nom:String(S.bornes.length+1),fn:'elec_contact',ori:side,ang:'horizontal',en:'rien'});sel={k:'borne',i:S.bornes.length-1};refreshAll(true);}
+});
+host0.addEventListener('pointermove',e=>{
+  if(tool==='select'&&drag){const p=ptOf(e),q=[sn(p[0]),sn(p[1])];
+    if(drag.k==='pan'){const r=host0.getBoundingClientRect(),k=Math.max(vb[2]/r.width,vb[3]/r.height);vb[0]-=(e.clientX-drag.last[0])*k;vb[1]-=(e.clientY-drag.last[1])*k;drag.last=[e.clientX,e.clientY];renderEditor();return;}
+    const o=getSel();if(!o)return;
+    if(drag.k==='vtx'){o.pts[drag.i]=q;drag.moved=true;renderEditor();return;}
+    if(drag.k==='move'){const dx=q[0]-drag.last[0],dy=q[1]-drag.last[1];if(!dx&&!dy)return;drag.moved=true;drag.last=q;
+      if(sel.k==='borne'||o.t==='text'||o.t==='arc'){o.x+=dx;o.y+=dy;}else if(o.pts)o.pts.forEach(pp=>{pp[0]+=dx;pp[1]+=dy;});renderEditor();}
+    return;}
+  if(draft){const p=ptOf(e),q=[sn(p[0]),sn(p[1])];if(draft.k==='pts')draft.cur=q;else draft.b=q;renderEditor();}});
+function endDrag(e){
+  if(drag){const mv=drag.moved;drag=null;if(mv)refreshAll(true);else renderProps();return;}
+  if(draft&&draft.k==='box'){const a=draft.a,b=draft.b;if(a[0]!==b[0]&&a[1]!==b[1]){pushH();const L=curL(),x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),w=Math.abs(a[0]-b[0]),h=Math.abs(a[1]-b[1]);
+      S.layers[L].push(draft.tool==='rect'?{t:'line',pts:[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]],col:'0; 0; 0',w:.1,st:'Solid'}:{t:'arc',x,y,w,h,a0:0,sw:360,fill:false,col:'0; 0; 0',alpha:'0',lw:.1,st:'Solid'});
+      sel={k:'item',l:L,i:S.layers[L].length-1};}
+    draft=null;refreshAll(true);}}
+host0.addEventListener('pointerup',endDrag);host0.addEventListener('pointercancel',endDrag);
+host0.addEventListener('dblclick',()=>{if(draft&&draft.k==='pts'){if(draft.pts.length>2)draft.pts.pop();finishDraft();}});
+host0.addEventListener('wheel',e=>{e.preventDefault();const r=host0.getBoundingClientRect();zoomBy(e.deltaY<0?1.15:1/1.15,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);},{passive:false});
+document.addEventListener('keydown',e=>{
+  if(!$('view-comp-sim').classList.contains('active'))return;
+  const tg=(e.target.tagName||'').toLowerCase();if(tg==='input'||tg==='select'||tg==='textarea')return;
+  if(e.key==='Enter'&&draft)finishDraft();
+  else if(e.key==='Escape'){draft=null;renderEditor();}
+  else if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();delSel();}
+  else if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo();}});
+
+/* ---------- barre d'outils ---------- */
+const TOOLS=[['select','Sélection'],['line','Ligne'],['rect','Rectangle'],['ell','Cercle / ellipse'],['poly','Polygone plein'],['text','Texte'],['borne','Borne']];
+const HINTS={select:'Clique pour sélectionner, glisse pour déplacer ; glisser dans le vide = déplacer la vue.',line:'Clique chaque point ; double-clic, Entrée ou « Terminer » pour finir.',poly:'Clique chaque sommet ; double-clic, Entrée ou « Terminer » pour fermer.',rect:'Glisse pour tracer le rectangle.',ell:'Glisse pour tracer l\'ellipse (cercle si carré).',text:'Clique où poser le texte, puis édite-le à droite.',borne:'Clique où poser la borne (elle prend le côté le plus proche).'};
+function setTool(t){tool=t;draft=null;[...$('csTools').querySelectorAll('.cs-tool[data-t]')].forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('csHint').textContent=HINTS[t];renderEditor();}
+$('csTools').innerHTML=TOOLS.map(t=>'<button class="cs-tool" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'<button class="cs-tool" id="csFin">✓ Terminer</button>';
+$('csTools').addEventListener('click',e=>{const b=e.target.closest('.cs-tool');if(!b)return;if(b.id==='csFin'){finishDraft();return;}setTool(b.dataset.t);});
+function delSel(){if(!sel)return;pushH();
+  if(sel.k==='borne'){const d=sel.i;S.bornes.splice(d,1);for(const k of['init','s1','s2'])S.sim[k]=S.sim[k].filter(p=>p[0]!==d&&p[1]!==d).map(p=>[p[0]>d?p[0]-1:p[0],p[1]>d?p[1]-1:p[1],p[2],p[3]]);}
+  else S.layers[sel.l].splice(sel.i,1);
+  sel=null;refreshAll(true);}
+function undo(){if(!hist.length)return;S=JSON.parse(hist.pop(),jrev);sel=null;draft=null;syncForm();refreshAll(true);}
+$('csDel').onclick=delSel;$('csUndo').onclick=undo;
+$('csZin').onclick=()=>zoomBy(1.3,.5,.5);$('csZout').onclick=()=>zoomBy(1/1.3,.5,.5);$('csZfit').onclick=()=>{fitView();renderEditor();};
+$('csLayer').addEventListener('change',()=>{sel=null;refreshAll(false);});
+$('csSnap').addEventListener('change',renderEditor);$('csShowAll').addEventListener('change',renderEditor);
+
+function refreshAll(){renderEditor();renderProps();renderRules();renderPrev();renderWarn();}
+
+/* ---------- départ : modèles, import ---------- */
+$('csTpl').innerHTML=Object.keys(TPL).map(k=>'<option value="'+E(k)+'">'+E(k)+'</option>').join('');
+function load(newS,msg){S=newS;sel=null;draft=null;hist=[];syncForm();fitView();refreshAll();if(msg)setStatus('stCs','ok',msg);}
+$('csNew').onclick=()=>{src=src&&src.kind==='sch'?Object.assign(src,{idx:null}):null;load(emptySym(),'Symbole vide créé.');updApply();};
+$('csTplGo').onclick=()=>{const n=$('csTpl').value;if(!n)return;if(src)src.idx=null;load(fromTemplate(n),'Modèle officiel « '+n+' » chargé (nouvel identifiant).');updApply();};
+const dz=$('dzCs'),fi=$('fiCs');
+dz.addEventListener('click',()=>fi.click());
+['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over');}));
+dz.addEventListener('drop',e=>{if(e.dataTransfer.files[0])readFile(e.dataTransfer.files[0]);});
+fi.addEventListener('change',()=>{if(fi.files[0])readFile(fi.files[0]);fi.value='';});
+function readFile(f){const r=new FileReader();r.onload=()=>{try{
+    const text=String(r.result).replace(/^\uFEFF/,'');const d=parseXmlText(text);
+    let list=[...d.querySelectorAll('bibli_DAO > symbole')];const kind=list.length||d.documentElement.tagName==='Cls_Schema'?'sch':'xml';
+    if(!list.length)list=[...d.querySelectorAll('symbole')];
+    if(!list.length)throw new Error('aucun symbole trouvé');
+    src={text,name:f.name,kind,els:list,idx:null};
+    $('csPick').innerHTML=list.map((el,i)=>{const dao=tx(el,'DAO_Simul'),ts=tx(el,'type_simul'),men=tx(el,'Menu');return'<option value="'+i+'">'+E(tx(el,'nom'))+'  ['+E(dao)+' / '+E(ts)+(men?' / '+E(men):'')+']</option>';}).join('');
+    $('csPickRow').style.display='flex';$('csSrcInfo').textContent=f.name+' — '+list.length+' symbole(s)';
+    setStatus('stCs','ok',f.name+' lu : '+list.length+' symbole(s). Choisis celui à éditer.');
+    const cu=list.findIndex(el=>tx(el,'Menu')==='Personalise'&&tx(el,'DAO_Simul')==='DAO');if(cu>=0)$('csPick').value=String(cu);
+    updApply();
+  }catch(err){setStatus('stCs','err','Lecture impossible : '+err.message);}};r.readAsText(f);}
+$('csPickGo').onclick=()=>{if(!src)return;const i=+$('csPick').value;src.idx=i;load(fromEl(src.els[i]),'Symbole « '+tx(src.els[i],'nom')+' » chargé.');updApply();};
+
+/* ---------- export ---------- */
+function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/xml'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+const safe=s=>(s||'composant').replace(/[^\w\- .À-ÿ]+/g,'_').trim()||'composant';
+$('csDlXml').onclick=()=>{refreshAll();dl(safe(S.nom.replace(/\.$/,''))+'.xml',libXml(S));setStatus('stCsX','ok','Bibliothèque exportée : '+safe(S.nom.replace(/\.$/,''))+'.xml');};
+$('csCopy').onclick=()=>{const t=symXml(S,'');const done=()=>setStatus('stCsX','ok','XML du symbole copié.');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>{});else{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(_){}ta.remove();}};
+function updApply(){const ok=src&&src.kind==='sch';$('csApplyAdd').disabled=!ok;$('csApplyRep').disabled=!(ok&&src.idx!=null);}
+function schSpans(text){const a=text.indexOf('<bibli_DAO>'),b=text.indexOf('</bibli_DAO>');if(a<0||b<0)throw new Error('bibliothèque (bibli_DAO) introuvable');
+  const sp=[],re=/<symbole>[\s\S]*?<\/symbole>/g;re.lastIndex=a;let m;while((m=re.exec(text))&&m.index<b)sp.push([m.index,m.index+m[0].length]);return{sp,end:b};}
+function applySch(replace){try{
+    const t=src.text,{sp,end}=schSpans(t);let out,n;
+    const x=symXml(S,'    ').replace(/^ +/,'');
+    if(replace){const s=sp[src.idx];if(!s)throw new Error('symbole d\'origine introuvable');out=t.slice(0,s[0])+x+t.slice(s[1]);n=sp.length;}
+    else{if(sp.some(s=>new RegExp('<nom>'+S.nom.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'</nom>').test(t.slice(s[0],s[1]))))setStatus('stCsX','err','Un symbole du même nom existe déjà : ajout effectué quand même (renomme-le si besoin).');
+      out=t.slice(0,end)+'  '+x+'\n  '+t.slice(end);n=sp.length+1;}
+    const d=parseXmlText(out),cnt=d.querySelectorAll('bibli_DAO > symbole').length;
+    if(cnt!==n)throw new Error('contrôle : '+cnt+' symboles au lieu de '+n);
+    const base=src.name.replace(/\.sch$/i,'');dl(base+'_simul.sch',out);
+    setStatus('stCsX','ok',(replace?'Symbole remplacé':'Symbole ajouté')+' dans '+base+'_simul.sch — XML valide, '+cnt+' symboles dans la bibliothèque.');
+  }catch(err){setStatus('stCsX','err','Échec : '+err.message);}}
+$('csApplyRep').onclick=()=>applySch(true);$('csApplyAdd').onclick=()=>applySch(false);
+
+$('csTa').addEventListener('change',testCont);$('csTb').addEventListener('change',testCont);
+window.addEventListener('resize',()=>{if($('view-comp-sim').classList.contains('active')){fitView();renderEditor();}});
+$('csMenuList').innerHTML=(ENUM.Menu||[]).map(m=>'<option value="'+E(m)+'">').join('');
+// premier rendu à l'ouverture de la vue
+const obs=new MutationObserver(()=>{if($('view-comp-sim').classList.contains('active')){fitView();renderEditor();}});
+obs.observe($('view-comp-sim'),{attributes:true,attributeFilter:['class']});
+load(emptySym());setTool('select');
+window.__cs={get S(){return S;},set S(v){S=v;},fromEl,fromTemplate,symXml,libXml,parseXmlText,refreshAll,load,syncForm,get src(){return src;}};
+})();
+
+</script>
 <style id="mobile-css">
 #menuBtn,#sbOverlay{display:none;}
 @media(max-width:780px){
