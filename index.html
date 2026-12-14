@@ -14,7 +14,7 @@
   }catch(e){}
 })();
 </script>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312151c'/%3E%3Crect x='11' y='11' width='10' height='10' rx='1.5' fill='%23f3b549' transform='rotate(45 16 16)'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2359b7cf'/%3E%3Cstop offset='1' stop-color='%23f3b549'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M18 47L32 15l14 32' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M23 39h5M37 39h4' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round'/%3E%3Cpath d='M28 39l8-7' fill='none' stroke='%2312151c' stroke-width='3.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 :root{
@@ -118,6 +118,7 @@ mark{background:color-mix(in srgb, var(--ink) 35%, transparent);color:var(--text
   padding:0 14px 16px;border-bottom:1px solid var(--line);margin-bottom:8px;
 }
 .brand .mark{width:9px;height:9px;background:var(--ink);transform:rotate(45deg);flex:0 0 auto;}
+.brand-logo{width:24px;height:24px;flex:0 0 auto;border-radius:6px}
 .brand .bname{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;letter-spacing:.01em;}
 
 /* Nav groups */
@@ -721,6 +722,10 @@ window.addEventListener('error', function(e){
   if(b&&m){ m.textContent=(e.message||'erreur inconnue')+' — '+(e.filename?e.filename.split('/').pop():'')+':'+e.lineno; b.style.display='block'; }
 });
 </script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="atlG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#59b7cf"/><stop offset="1" stop-color="#f3b549"/></linearGradient>
+<symbol id="atl-logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="url(#atlG)"/><path d="M18 47L32 15l14 32" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 39h5M37 39h4" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path d="M28 39l8-7" fill="none" stroke="#12151c" stroke-width="3.6" stroke-linecap="round"/></symbol>
+</defs></svg>
 <div class="shell">
 
 <!-- TOPBAR MÉTÉO -->
@@ -735,7 +740,9 @@ window.addEventListener('error', function(e){
 
 <!-- SIDEBAR -->
 <nav class="sidebar" id="sidebar">
-  <div class="brand"><span class="mark"></span><span class="bname">Atelier</span></div>
+  <div class="brand"><svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#atl-logo"/></svg><span class="bname">Atelier</span></div>
+
+  <button class="nav-item nav-home active" data-view="accueil"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V21h14V9.5M10 21v-6h4v6"/></svg><span>Accueil</span></button>
 
   <!-- Outils -->
   <div class="nav-group open" id="ng-outils">
@@ -751,7 +758,7 @@ window.addEventListener('error', function(e){
       <button class="nav-item" data-view="dxf-qet"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/><path d="M10 8.5h5a2 2 0 0 1 2 2V14"/></svg><span>DXF → .elmt</span><span class="tag">05</span></button>
       <button class="nav-item" data-view="dwg-qet"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/><path d="M10 8.5h5a2 2 0 0 1 2 2V14"/></svg><span>DWG → .elmt</span><span class="tag">06</span></button>
       <button class="nav-item" data-view="stp-dxf"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 3v18M4 7.5l8 4.5 8-4.5"/></svg><span title="STP / STL → DXF / PDF">STP/STL → DXF/PDF</span><span class="tag">07</span></button>
-      <button class="nav-item active" data-view="dxf-scale"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 15l4-6 3 4 3-5 6 7"/></svg><span>Échelle &amp; Rotation</span><span class="tag">08</span></button>
+      <button class="nav-item" data-view="dxf-scale"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 15l4-6 3 4 3-5 6 7"/></svg><span>Échelle &amp; Rotation</span><span class="tag">08</span></button>
       <button class="nav-item" data-view="bilan-puissance"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2v8h8"/><path d="M20.5 15A8.5 8.5 0 1 1 12 3.5"/></svg><span>Bilan de puissance</span><span class="tag">09</span></button>
       <button class="nav-item" data-view="meteo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.4-1.8A5 5 0 0 0 6.5 19h11z"/></svg><span>Météo</span><span class="tag">10</span></button>
       <button class="nav-item" data-view="comp-sim"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="8" width="16" height="8" rx="1"/><path d="M2 12h2M20 12h2M9 12l2-2 2 4 2-2"/></svg><span>Composant simulable</span><span class="tag">11</span></button>
@@ -822,7 +829,62 @@ window.addEventListener('error', function(e){
 <!-- CONTENT -->
 <main class="content">
 <!-- VIEW: ÉCHELLE & ROTATION -->
-<div class="view active" id="view-dxf-scale"><div class="wrap">
+<div class="view active" id="view-accueil"><div class="home">
+  <section class="hm-hero">
+    <i class="hm-orb hm-o1"></i><i class="hm-orb hm-o2"></i><i class="hm-orb hm-o3"></i>
+    <svg class="hm-logo" viewBox="0 0 64 64" role="img" aria-label="Atelier"><use href="#atl-logo"/></svg>
+    <div class="hm-eyebrow" id="hmDate">Atelier</div>
+    <h1 class="hm-title">Tout ton atelier.<br><span>Dans un seul fichier.</span></h1>
+    <p class="hm-sub">Visualise, convertis et simule tes plans électriques et mécaniques, directement dans ton navigateur. Tes fichiers ne quittent pas ton ordinateur.</p>
+    <div class="hm-cta">
+      <button class="hm-btn hm-btn-main" data-hm-scroll="hmTools">Explorer les outils</button>
+      <button class="hm-btn hm-btn-link" data-go="comp-sim">Créer un composant simulable <b>›</b></button>
+    </div>
+    <div class="hm-formats"><span>DXF</span><span>DWG</span><span>STEP</span><span>STL</span><span>QET</span><span>SCH</span><span>ELMT</span></div>
+  </section>
+
+  <div id="hmTools"></div>
+
+  <section class="hm-sec">
+    <div class="hm-sechead"><small>Visualiser</small><h2>Ouvre n'importe quel plan.</h2></div>
+    <div class="hm-grid">
+      <button class="hm-card c-blue s3" data-go="visu-3d"><span class="hm-ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span><em>01</em><h3>Visu 3D · DXF · DWG · STL</h3><p>Ouvre et fais tourner tes fichiers DXF, DWG, STL ou STEP.</p><i class="hm-go">›</i></button>
+      <button class="hm-card c-blue s3" data-go="visu-sch"><span class="hm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 9h4v6h4"/><circle cx="7" cy="9" r="1"/><circle cx="15" cy="15" r="1"/></svg></span><em>04</em><h3>Visu .sch</h3><p>Affiche tes schémas Schemaplic.</p><i class="hm-go">›</i></button>
+      <button class="hm-card c-blue s3" data-go="visu-qet"><span class="hm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 9v12"/></svg></span><em>03</em><h3>Visu .qet</h3><p>Affiche tes schémas QElectroTech.</p><i class="hm-go">›</i></button>
+      <button class="hm-card c-blue s3" data-go="visu-elmt"><span class="hm-ic"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><path d="M8 11v5M13 5h6v6h-6zM8 16h8"/></svg></span><em>02</em><h3>Visu .elmt</h3><p>Affiche tes symboles QElectroTech.</p><i class="hm-go">›</i></button>
+    </div>
+  </section>
+
+  <section class="hm-sec">
+    <div class="hm-sechead"><small>Convertir</small><h2>D'un format à l'autre.</h2></div>
+    <div class="hm-grid">
+      <button class="hm-card c-gold s4" data-go="dxf-qet"><span class="hm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="7" height="7" rx="1.5"/><circle cx="17" cy="16" r="4"/><path d="M10 8.5h4M14 8.5l-2-2M14 8.5l-2 2"/></svg></span><em>05</em><h3>DXF → .elmt</h3><p>Transforme un dessin DXF en symbole QElectroTech.</p><i class="hm-go">›</i></button>
+      <button class="hm-card c-gold s4" data-go="dwg-qet"><span class="hm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="7" height="7" rx="1.5"/><circle cx="17" cy="16" r="4"/><path d="M10 8.5h4M14 8.5l-2-2M14 8.5l-2 2"/></svg></span><em>06</em><h3>DWG → .elmt</h3><p>Même chose depuis un DWG. Expérimental, calcul 100 % local.</p><i class="hm-go">›</i></button>
+      <button class="hm-card c-gold s4" data-go="stp-dxf"><span class="hm-ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M8 11h8M8 14h5"/></svg></span><em>07</em><h3>STP · STL → DXF · PDF</h3><p>Projette un modèle 3D en vues DXF ou PDF.</p><i class="hm-go">›</i></button>
+    </div>
+  </section>
+
+  <section class="hm-sec">
+    <div class="hm-sechead"><small>Calculer &amp; simuler</small><h2>Du dessin à la simulation.</h2></div>
+    <div class="hm-grid">
+      <button class="hm-card hm-feat c-green s6" data-go="comp-sim"><span class="hm-badge">Nouveau</span><span class="hm-ic"><svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M2 12h2M20 12h2M9 12l2-2 2 4 2-2"/></svg></span><em>11</em><h3>Composant simulable</h3><p>Dessine un symbole Schemaplic, définis ses règles de simulation, vérifie-le à l'écran puis exporte-le dans ta bibliothèque.</p><i class="hm-go">›</i></button>
+      <button class="hm-card c-green s3" data-go="dxf-scale"><span class="hm-ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 14l6-6M14 20l6-6M8 20h.01"/></svg></span><em>08</em><h3>Échelle &amp; Rotation</h3><p>Mets un DXF à l'échelle et fais-le pivoter.</p><i class="hm-go">›</i></button>
+      <button class="hm-card c-green s3" data-go="bilan-puissance"><span class="hm-ic"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span><em>09</em><h3>Bilan de puissance</h3><p>Calcule le bilan de puissance d'une installation.</p><i class="hm-go">›</i></button>
+    </div>
+  </section>
+
+  <section class="hm-sec hm-last">
+    <div class="hm-sechead"><small>Au quotidien</small><h2>Le reste de l'atelier.</h2></div>
+    <div class="hm-grid">
+      <button class="hm-card c-sky s3" data-go="meteo"><span class="hm-ic"><svg viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.4-1.8A5 5 0 0 0 7 19h10.5z"/></svg></span><em>10</em><h3>Météo</h3><p>Les prévisions, en un coup d'œil.</p><i class="hm-go">›</i></button>
+      <button class="hm-card c-sky s3" data-go="stockage"><span class="hm-ic"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v9l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v9"/></svg></span><h3>Stockage</h3><p>Ton matériel, rangé par lieu.</p><i class="hm-go">›</i></button>
+      <button class="hm-card c-sky s3" data-go="tp"><span class="hm-ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><h3>TP</h3><p>Tes séances de travaux pratiques.</p><i class="hm-go">›</i></button>
+      <button class="hm-card c-sky s3" data-go="chantiers"><span class="hm-ic"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-6 7 6v11"/><path d="M10 21v-6h4v6"/></svg></span><h3>Chantiers</h3><p>Le suivi de tes chantiers.</p><i class="hm-go">›</i></button>
+    </div>
+  </section>
+</div></div>
+
+<div class="view" id="view-dxf-scale"><div class="wrap">
 <div class="eyebrow">Outil DXF</div>
 <h1>Échelle &amp; <span>Rotation</span></h1>
 <p class="lede">Dépose un fichier DXF, règle l'échelle et la rotation, télécharge le résultat.</p>
@@ -1615,6 +1677,7 @@ function activateView(id,srcEl){
     if(isDynamic){ n.classList.remove('active'); return; }
     n.classList.toggle('active', n.dataset.view===id);
   });
+  document.body.classList.toggle('home',id==='accueil');
   if(history.replaceState)history.replaceState(null,'','#'+id);
 }
 // Static nav items
@@ -1627,7 +1690,7 @@ document.getElementById('sidebar').addEventListener('click',e=>{
   }
 });
 const _h=(location.hash||'').replace('#','');
-activateView(_h&&document.getElementById('view-'+_h)?_h:'dxf-scale');
+activateView(_h&&document.getElementById('view-'+_h)?_h:'accueil');
 
 /* ============================================================
    SIDEBAR: toggle groups
@@ -6519,7 +6582,9 @@ function uuid(){const b=new Uint8Array(16);(window.crypto||{getRandomValues:a=>{
 /* ---------- modèle ---------- */
 const XS=new XMLSerializer();
 const RAWG=new Set(['lignes','textes','polygones','arcs']);
-const DEFAULT_ORDER=['nom','éléments_fixes','éléments_mobiles_initiaux','éléments_mobiles_final1','éléments_mobiles_final2','nom_fonctionnels','bornes','zone','typ_ele','simul_init','simul_1','simul_2','type_simul','type_energie','simul_tension_fonctionnelle','simul_type_contact','Menu','P','cos','U','I_calibre','Magnétique','liste_3D','Identifiant','DAO_Simul','ancien_numéro_bibli_simulation','Rotation','Miroir','NomFichier','svg_fixe_x','svg_fixe_y','svg_initial_x','svg_initial_y','svg_final1_x','svg_final1_y','svg_final2_x','svg_final2_y','Tableau','TypeTableau','TypeTableauTriphase','couvercle','fond','modulaire','rail'];
+// CompVersion du composant officiel « Bobine KA 24V Continu » (vérifié : chargé sans erreur par Schemaplic)
+const COMPVER='<CompVersion>c7CpEqTT9BBTth6RnVqk3XrxCmRSALom2Tu03NLr+B/oABcKAuY3lTHH0Ovg+v9Rf+wkNHngJ9ZrAF25k0W1DQ==</CompVersion>';
+const DEFAULT_ORDER=['nom','éléments_fixes','éléments_mobiles_initiaux','éléments_mobiles_final1','éléments_mobiles_final2','nom_fonctionnels','bornes','zone','typ_ele','simul_init','simul_1','simul_2','type_simul','type_energie','simul_tension_fonctionnelle','simul_type_contact','Menu','P','cos','U','I_calibre','Magnétique','liste_3D','Identifiant','DAO_Simul','CompVersion','ancien_numéro_bibli_simulation','Rotation','Miroir','NomFichier','svg_fixe_x','svg_fixe_y','svg_initial_x','svg_initial_y','svg_final1_x','svg_final1_y','svg_final2_x','svg_final2_y','Tableau','TypeTableau','TypeTableauTriphase','couvercle','fond','modulaire','rail'];
 const LEAF={typ_ele:'typ',type_simul:'tsim',type_energie:'energie',simul_tension_fonctionnelle:'ten',simul_type_contact:'tcontact',Menu:'menu',P:'P',cos:'cos',U:'U',I_calibre:'I',Magnétique:'Mag',Identifiant:'id',DAO_Simul:'dao'};
 const MISC=['ancien_numéro_bibli_simulation','Rotation','Miroir','NomFichier','svg_fixe_x','svg_fixe_y','svg_initial_x','svg_initial_y','svg_final1_x','svg_final1_y','svg_final2_x','svg_final2_y','Tableau','TypeTableau','TypeTableauTriphase','couvercle','fond','modulaire','rail'];
 const MISC_DEF={'ancien_numéro_bibli_simulation':'-1',Rotation:'false',Miroir:'false',svg_fixe_x:'0',svg_fixe_y:'0',svg_initial_x:'0',svg_initial_y:'0',svg_final1_x:'0',svg_final1_y:'0',svg_final2_x:'0',svg_final2_y:'0',Tableau:'false',TypeTableau:'false',TypeTableauTriphase:'false',couvercle:'false',fond:'false',modulaire:'false',rail:'false'};
@@ -6542,7 +6607,7 @@ function fromEl(el){
   const S=emptySym();S.isNew=false;S.order=[];
   S.nom=tx(el,'nom');
   const HANDLED=new Set(['nom','éléments_fixes','éléments_mobiles_initiaux','éléments_mobiles_final1','éléments_mobiles_final2','nom_fonctionnels','bornes','zone','simul_init','simul_1','simul_2',...Object.keys(LEAF),...MISC]);
-  for(const c of el.children){const tg=c.tagName;if(tg==='CompVersion')continue;S.order.push(HANDLED.has(tg)?{tag:tg}:{tag:tg,raw:XS.serializeToString(c)});}
+  for(const c of el.children){const tg=c.tagName;S.order.push(HANDLED.has(tg)?{tag:tg}:{tag:tg,raw:XS.serializeToString(c)});}
   for(const L of LAYERS){const r=parseGroup(kid(el,LAYER_TAG[L]));S.layers[L]=r.L;S.extra[L]=r.X;}
   S.origJ={};for(const L of LAYERS)S.origJ[L]=JSON.stringify(S.layers[L]);
   const nf=kid(el,'nom_fonctionnels');
@@ -6570,13 +6635,14 @@ function groupXml(L,ind,extra){
   return o;}
 function symOrder(S){
   let ord;
-  if(S.isNew||!S.order.length)ord=DEFAULT_ORDER.map(t=>t==='liste_3D'?{tag:t,raw:'<liste_3D />'}:{tag:t});
+  if(S.isNew||!S.order.length)ord=DEFAULT_ORDER.map(t=>t==='liste_3D'?{tag:t,raw:'<liste_3D />'}:t==='CompVersion'?{tag:t,raw:COMPVER}:{tag:t});
   else{ord=S.order.slice();
-    const need=[S.nom?'nom':'','simul_init','simul_1','simul_2','type_simul','DAO_Simul'];
+    const need=[S.nom?'nom':'','simul_init','simul_1','simul_2','type_simul','Identifiant','DAO_Simul']; // Identifiant obligatoire : sans lui Schemaplic plante au chargement
     for(const t of need){if(!t||ord.some(e=>e.tag===t))continue;const k=t==='simul_init'?S.sim.init:t==='simul_1'?S.sim.s1:t==='simul_2'?S.sim.s2:[1];if(!k.length)continue;
       let at=-1;for(let j=DEFAULT_ORDER.indexOf(t)-1;j>=0&&at<0;j--)at=ord.findIndex(e=>e.tag===DEFAULT_ORDER[j]);
       ord.splice(at+1,0,{tag:t});}}
-  return ord;}
+  if(!ord.some(e=>e.tag==='CompVersion')){let at=ord.findIndex(e=>e.tag==='DAO_Simul');if(at<0)at=ord.findIndex(e=>e.tag==='Identifiant');ord.splice(at+1,0,{tag:'CompVersion',raw:COMPVER});}
+  return ord.filter(e=>e.tag!=='NomFichier');} // absent du format des composants officiels actuels
 function symXml(S,ind){
   ind=ind||'    ';const o=[],i1=ind+'  ',i2=ind+'    ';
   o.push(ind+'<symbole>');
@@ -6600,7 +6666,7 @@ function symXml(S,ind){
       o.push(i1+'</bornes>');continue;}
     if(t==='zone'){o.push(i1+'<zone>',i2+'<largeur>'+N(S.W)+'</largeur>',i2+'<hauteur>'+N(S.H)+'</hauteur>',i1+'</zone>');continue;}
     if(t==='simul_init'){pairs(t,S.sim.init);continue;}if(t==='simul_1'){pairs(t,S.sim.s1);continue;}if(t==='simul_2'){pairs(t,S.sim.s2);continue;}
-    if(LEAF[t]){o.push(i1+'<'+t+'>'+E(S[LEAF[t]])+'</'+t+'>');continue;}
+    if(LEAF[t]){if(t==='Identifiant'&&!S.id)S.id=uuid();o.push(i1+'<'+t+'>'+E(S[LEAF[t]])+'</'+t+'>');continue;}
     if(MISC.includes(t)){const v=S.misc[t]!==undefined?S.misc[t]:(t==='NomFichier'?S.nom.replace(/\.$/,''):MISC_DEF[t]);o.push(i1+'<'+t+'>'+E(v)+'</'+t+'>');continue;}
     if(ORD_LAYER[t]&&S.origJ&&JSON.stringify(S.layers[ORD_LAYER[t]])!==S.origJ[ORD_LAYER[t]])continue; // l'ordre d'affichage ne correspondrait plus au dessin modifié
     if(e.raw)o.push(i1+e.raw);}
@@ -6912,7 +6978,7 @@ function readFile(f){const r=new FileReader();r.onload=()=>{try{
     const cu=list.findIndex(el=>tx(el,'Menu')==='Personalise'&&tx(el,'DAO_Simul')==='DAO');if(cu>=0)$('csPick').value=String(cu);
     updApply();
   }catch(err){setStatus('stCs','err','Lecture impossible : '+err.message);}};r.readAsText(f);}
-$('csPickGo').onclick=()=>{if(!src)return;const i=+$('csPick').value;src.idx=i;load(fromEl(src.els[i]),'Symbole « '+tx(src.els[i],'nom')+' » chargé.');updApply();};
+$('csPickGo').onclick=()=>{if(!src)return;const i=+$('csPick').value;src.idx=i;const S0=fromEl(src.els[i]);let msg='Symbole « '+tx(src.els[i],'nom')+' » chargé.';if(S0.menu!=='Personalise'){S0.id=uuid();S0.menu='Personalise';msg+=' Copie personnalisée : nouvel identifiant et menu Personalise (sinon Schemaplic garde le symbole officiel du même identifiant).';}load(S0,msg);updApply();};
 
 /* ---------- export ---------- */
 function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/xml'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
@@ -6944,6 +7010,82 @@ const obs=new MutationObserver(()=>{if($('view-comp-sim').classList.contains('ac
 obs.observe($('view-comp-sim'),{attributes:true,attributeFilter:['class']});
 load(emptySym());setTool('select');
 window.__cs={get S(){return S;},set S(v){S=v;},fromEl,fromTemplate,symXml,libXml,parseXmlText,refreshAll,load,syncForm,get src(){return src;}};
+})();
+
+</script>
+<style id="home-css">/* ===== ACCUEIL (style Apple) ===== */
+body.home .content{background:none}
+:root{--ok-rgb:89,192,140;--sky-rgb:110,150,240}
+html[data-theme="light"]{--ok-rgb:39,134,87;--sky-rgb:62,96,200}
+.home{max-width:1120px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.hm-hero{position:relative;text-align:center;padding:84px 8px 64px;isolation:isolate}
+.hm-orb{position:absolute;z-index:-1;border-radius:50%;pointer-events:none;will-change:transform;contain:layout paint size;animation:hmFloat 16s ease-in-out infinite}
+.hm-o1{width:560px;height:560px;left:-2%;top:-90px;background:radial-gradient(circle,rgba(var(--blue-rgb),.42),rgba(var(--blue-rgb),.16) 42%,transparent 70%)}
+.hm-o2{width:520px;height:520px;right:-2%;top:-40px;background:radial-gradient(circle,rgba(var(--ink-rgb),.38),rgba(var(--ink-rgb),.14) 42%,transparent 70%);animation-delay:-5s}
+.hm-o3{width:460px;height:460px;left:32%;top:90px;background:radial-gradient(circle,rgba(var(--sky-rgb),.3),rgba(var(--sky-rgb),.1) 42%,transparent 70%);animation-delay:-9s}
+@keyframes hmFloat{50%{transform:translate3d(24px,-18px,0) scale(1.06)}}
+.hm-hero.hm-off .hm-orb{animation-play-state:paused}
+.hm-logo{width:76px;height:76px;display:block;margin:0 auto 22px;border-radius:20px;box-shadow:0 18px 40px -14px rgba(var(--blue-rgb),.6),0 6px 16px -6px rgba(var(--ink-rgb),.5)}
+.hm-eyebrow{font-size:15px;font-weight:600;letter-spacing:.01em;color:var(--muted);text-transform:capitalize;margin-bottom:18px}
+.hm-title{font-size:clamp(40px,8vw,88px);line-height:1.03;letter-spacing:-.035em;font-weight:700;margin:0;color:var(--text)}
+.hm-title span{background:linear-gradient(100deg,rgb(var(--blue-rgb)),rgb(var(--ink-rgb)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hm-sub{max-width:640px;margin:26px auto 0;font-size:clamp(17px,2.2vw,21px);line-height:1.45;color:var(--muted);font-weight:400}
+.hm-cta{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:34px}
+.hm-btn{font:inherit;font-size:17px;border:0;cursor:pointer;border-radius:980px;transition:transform .2s,filter .2s,background .2s}
+.hm-btn-main{background:var(--text);color:var(--bg);padding:13px 26px;font-weight:600}
+.hm-btn-main:hover{transform:scale(1.03);filter:brightness(1.1)}
+.hm-btn-link{background:none;color:rgb(var(--blue-rgb));padding:13px 10px;font-weight:500}
+.hm-btn-link b{display:inline-block;transition:transform .2s}.hm-btn-link:hover b{transform:translateX(4px)}
+.hm-formats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+.hm-formats span{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);padding:6px 12px;border-radius:980px;background:rgba(127,127,127,.12);border:1px solid rgba(127,127,127,.15);}
+.hm-sec{padding:56px 0 0;content-visibility:auto;contain-intrinsic-size:auto 440px}.hm-last{padding-bottom:30px}
+.hm-sechead{margin:0 4px 22px}
+.hm-sechead small{display:block;font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.02em;margin-bottom:6px}
+.hm-sechead h2{margin:0;font-size:clamp(28px,4.6vw,44px);letter-spacing:-.028em;line-height:1.08;font-weight:700;color:var(--text)}
+.hm-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s6{grid-column:span 6}
+.hm-card{--c:var(--blue-rgb);position:relative;text-align:left;font:inherit;color:var(--text);cursor:pointer;display:flex;flex-direction:column;
+  min-height:190px;padding:22px 22px 20px;border-radius:26px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(var(--c),.16),rgba(var(--c),.04) 60%),var(--panel);
+  border:1px solid rgba(var(--c),.22);box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 10px 30px -18px rgba(0,0,0,.45);
+  contain:layout paint;transition:transform .35s cubic-bezier(.2,.8,.2,1);opacity:0;transform:translateY(18px);will-change:opacity,transform}
+.hm-card::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;border:1px solid rgba(var(--c),.55);box-shadow:0 22px 44px -20px rgba(var(--c),.55)}
+.hm-card.in:hover::before{opacity:1}
+.hm-card.in{opacity:1;transform:none;will-change:auto;transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.hm-card.in:hover{transform:translateY(-5px) scale(1.012);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.hm-card:active{transform:scale(.985)!important}
+.hm-card:focus-visible{outline:2px solid rgb(var(--c));outline-offset:3px}
+.c-blue{--c:var(--blue-rgb)}.c-gold{--c:var(--ink-rgb)}.c-green{--c:var(--ok-rgb)}.c-sky{--c:var(--sky-rgb)}
+.hm-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;margin-bottom:auto;
+  background:linear-gradient(145deg,rgba(var(--c),1),rgba(var(--c),.62));box-shadow:0 8px 18px -8px rgba(var(--c),.8)}
+.hm-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hm-card em{position:absolute;top:22px;right:24px;font-style:normal;font-size:13px;font-weight:600;color:var(--muted2);font-variant-numeric:tabular-nums}
+.hm-card h3{margin:26px 0 6px;font-size:20px;letter-spacing:-.02em;font-weight:650;line-height:1.2}
+.hm-card p{margin:0;font-size:15px;line-height:1.4;color:var(--muted);max-width:34ch}
+.hm-go{position:absolute;right:20px;bottom:18px;font-style:normal;font-size:24px;line-height:1;color:rgb(var(--c));opacity:0;transform:translateX(-6px);transition:.3s}
+.hm-card:hover .hm-go{opacity:1;transform:none}
+.hm-feat{min-height:260px}.hm-feat h3{font-size:30px;letter-spacing:-.03em}.hm-feat p{font-size:16px;max-width:42ch}
+.hm-badge{position:absolute;top:20px;right:22px;font-size:12px;font-weight:700;letter-spacing:.04em;padding:5px 11px;border-radius:980px;background:rgb(var(--c));color:#fff}
+.hm-feat em{display:none}
+@media (max-width:900px){.s3{grid-column:span 6}.s4{grid-column:span 6}.s6{grid-column:span 12}.hm-hero{padding-top:56px}}
+@media (max-width:560px){.s3,.s4,.s6{grid-column:span 12}.hm-card{min-height:150px;padding:18px}.hm-feat{min-height:210px}.hm-o1,.hm-o2,.hm-o3{width:220px;height:220px}.hm-sec{padding-top:40px}.hm-go{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hm-orb{animation:none}.hm-card{opacity:1;transform:none;transition:none}}
+.nav-home{margin:4px 8px 6px}
+</style>
+<script id="home-js">
+(function(){
+  const go=id=>{const it=document.querySelector('.nav-item[data-view="'+id+'"]:not([data-lieu-id]):not([data-sec-id]):not([data-ch-id])');activateView(id,it||undefined);window.scrollTo(0,0);const c=document.querySelector('.content');if(c)c.scrollTop=0;};
+  document.querySelectorAll('#view-accueil [data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+  document.querySelectorAll('#view-accueil [data-hm-scroll]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.hmScroll);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});}));
+  const br=document.querySelector('.brand');if(br){br.style.cursor='pointer';br.addEventListener('click',()=>go('accueil'));}
+  const d=document.getElementById('hmDate');if(d)d.textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  const hero=document.querySelector('#view-accueil .hm-hero');
+  if(hero&&'IntersectionObserver' in window){const ho=new IntersectionObserver(es=>es.forEach(e=>hero.classList.toggle('hm-off',!e.isIntersecting)),{rootMargin:'80px'});ho.observe(hero);}
+  const cards=[...document.querySelectorAll('#view-accueil .hm-card')];
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const c=e.target;setTimeout(()=>c.classList.add('in'),(+c.dataset.d||0));io.unobserve(c);}}),{threshold:.08});
+    cards.forEach(c=>{const i=[...c.parentNode.children].indexOf(c);c.dataset.d=Math.min(i,4)*70;io.observe(c);});
+  }else cards.forEach(c=>c.classList.add('in'));
 })();
 
 </script>
